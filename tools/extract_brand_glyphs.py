@@ -14,9 +14,6 @@ stays standard-library only and no logo depends on a font being installed.
                    Copyright 2019 The Sora Project Authors, OFL-1.1
   Persian «اندرز»  Vazirmatn Bold (wght 700), shaped by HarfBuzz (RTL joining)
                    Copyright 2015 The Vazirmatn Project Authors, OFL-1.1
-  Banner lines     the same two families plus JetBrains Mono Medium for the
-                   command line, Copyright 2020 The JetBrains Mono Project
-                   Authors, OFL-1.1 (D-0146)
 
 Both are scaled so the Latin cap height and the Persian alef height are 100
 units, baseline at y=0, x from 0, rounded to 0.1 unit. OFL-1.1 allows artwork
@@ -39,27 +36,7 @@ FONTS = {
     "vazirmatn": ("https://raw.githubusercontent.com/google/fonts/55cec97403f95d01f84fa905f31ffac533af17a5/"
                   "ofl/vazirmatn/Vazirmatn%5Bwght%5D.ttf",
                   "696249a2c74b39ffdef55de4df2809c5b639d3ff80d618d8160a095d2fd49dca"),
-    "jetbrainsmono": ("https://raw.githubusercontent.com/google/fonts/5b2a790a0441798066e4271b1052c4aa2237eeee/"
-                      "ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
-                      "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda"),
 }
-
-#: Banner lines (README header, D-0146): key -> (font, wght, tracking, text). Latin and mono
-#: lines are scaled to cap height 100 ("H"), Persian lines to alef height 100.
-BANNER_TEXTS = (
-    ("tag_en", "sora", 400, 0, "Local \u00b7 bilingual \u00b7 evidence-first financial assistant"),
-    ("tag_fa", "vazirmatn", 500, 0, "\u062f\u0633\u062a\u06cc\u0627\u0631 \u0645\u0627\u0644\u06cc "
-                                    "\u0645\u062d\u0644\u06cc\u060c \u062f\u0648\u0632\u0628\u0627\u0646\u0647 "
-                                    "\u0648 \u0645\u0628\u062a\u0646\u06cc \u0628\u0631 "
-                                    "\u0634\u0648\u0627\u0647\u062f"),
-    ("chip_crypto", "sora", 600, 0, "Crypto"),
-    ("chip_forex", "sora", 600, 0, "Forex"),
-    ("chip_stocks", "sora", 600, 0, "US stocks"),
-    ("chip_macro", "sora", 600, 0, "Macro"),
-    ("chip_tools", "sora", 600, 0, "85 tools"),
-    ("chip_local", "sora", 600, 0, "Runs offline"),
-    ("cmd", "jetbrainsmono", 500, 0, "$ python scripts/ui.py"),
-)
 
 
 def fetch(name):
@@ -119,8 +96,7 @@ def build_mark(data, text, wght, tracking, ref_glyph):
 
 
 def main():
-    fonts = {n: fetch(n) for n in FONTS}
-    sora, vaz = fonts["sora"], fonts["vazirmatn"]
+    sora, vaz = fetch("sora"), fetch("vazirmatn")
     ld, lw, lb = build_mark(sora, "Andarz", 600, -12, "H")
     pd, pw, pb = build_mark(vaz, "اندرز", 700, 0, _alef_name(vaz))
     src = ('# -*- coding: utf-8 -*-\n'
@@ -130,14 +106,6 @@ def main():
            'Persian: Vazirmatn Bold, (c) 2015 The Vazirmatn Project Authors, OFL-1.1.\n"""\n\n'
            'LATIN_D = %r\nLATIN_W = %r\nLATIN_BOX = %r\n\n'
            'PERSIAN_D = %r\nPERSIAN_W = %r\nPERSIAN_BOX = %r\n' % (ld, lw, lb, pd, pw, pb))
-    src += ('\n# Banner lines (D-0146): key -> (path, advance width, [x0, y0, x1, y1]).\n'
-            '# Latin: Sora; Persian: Vazirmatn; command: JetBrains Mono Medium,\n'
-            '# (c) 2020 The JetBrains Mono Project Authors, OFL-1.1.\nBANNER = {\n')
-    for key, fname, wght, tr, text in BANNER_TEXTS:
-        ref = _alef_name(fonts[fname]) if fname == "vazirmatn" else "H"
-        d, w, bx = build_mark(fonts[fname], text, wght, tr, ref)
-        src += '    %r: (%r, %r, %r),\n' % (key, d, w, bx)
-    src += '}\n'
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(src)
     print("wrote tools/brand_glyphs.py (latin %d chars, persian %d chars)" % (len(ld), len(pd)))
