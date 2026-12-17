@@ -384,7 +384,7 @@ for bad in ("0.10", "v0.10.0", "0.10.0-rc1", "", None):
     check_raises("parse_version refuses %r" % (bad,), lambda b=bad: REL.parse_version(b), REL.ReleaseError)
 check_true("0.10.0 sorts after 0.9.9 (numeric, not string)",
            REL.parse_version("0.10.0") > REL.parse_version("0.9.9"), "(V)")
-check_true("VERSION file is 0.15.0 (D-0143: Andarz rebrand, palette, responsive UI, about route, token lookup, refresh controls, /monitor, /learn; a MINOR bump for new features)", REL.read_version() == "0.15.0", "(V)")
+check_true("VERSION file is 0.15.1 (D-0144: new Andarz mark and banner fix; brand assets only, a PATCH)", REL.read_version() == "0.15.1", "(V)")
 
 R = os.path.join(TMP, "repo")
 for rel in REL.PINNED_FILES:
@@ -561,6 +561,13 @@ check_true("0.15.0 pins the token resolver and the served brand mark / dark logo
            {"src/market/crypto_resolve.py", "assets/brand/mark.svg", "assets/brand/logo-dark.svg",
             "scripts/ui.py", "scripts/ask.py", "src/rag/datahub.py", "src/market/coingecko.py"}
            <= set(_m150.get("files", {})), "(V)")
+_m151 = {r["version"]: r for r in _chain}.get("0.15.1", {})
+check_true("0.15.1 re-pins the new brand mark, favicon and logos (D-0144); nothing else changed from 0.15.0",
+           {"assets/brand/mark.svg", "assets/brand/favicon.svg", "assets/brand/logo.svg", "assets/brand/logo-dark.svg"}
+           <= set(_m151.get("files", {}))
+           and {k for k in _m151.get("files", {}) if _m151["files"][k] != _m150.get("files", {}).get(k)}
+           <= {"VERSION", "assets/brand/mark.svg", "assets/brand/favicon.svg", "assets/brand/logo.svg",
+               "assets/brand/logo-dark.svg"}, "(V)")
 check_true("release history is 0.10.0, 0.10.1, 0.10.2, ... with no gaps or reuse",
            [r["version"] for r in _chain][:3] == ["0.10.0", "0.10.1", "0.10.2"]
            and len({r["version"] for r in _chain}) == len(_chain), "(V)")

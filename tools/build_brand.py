@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-build_brand.py -- the single source of the Andarz (اندرز) brand assets (D-0143).
+build_brand.py -- the single source of the Andarz (اندرز) brand assets (D-0143; new mark D-0144).
 
     python3 tools/build_brand.py            # rewrite assets/brand/*.svg
     python3 tools/build_brand.py --check    # exit 1 if any committed file differs
@@ -12,9 +12,13 @@ Every asset is hand-designed geometry written out here: no raster, no font, no
 being installed and carry no font licence. The palette is the owner's
 (colorhunt 09251c-a55704-f3d2af-f8eadc).
 
-The mark: an "A" drawn as a rising peak with a lamp-like dot in its counter --
-"andarz" is counsel/advice, and the dot is the point of insight under the
-trend. Two strokes and a circle, so it stays legible at 16 px.
+The mark (D-0144, replaces the D-0143 peak-and-dot, which read as a generic
+chevron and too close to an existing telecom brand): an open book of counsel --
+the classical Persian "andarz-nameh" -- whose spine is a calligraphic alef (ا),
+the first letter of «اندرز», topped by a diamond qalam dot (nuqta, the
+calligrapher's unit of measure). The right page curves upward like a rising
+series: counsel grounded in data. Four filled shapes and no hairlines, so it
+holds at 16 px; the dot over the stroke also reads as "i", information.
 tests/test_d0143.py checks the committed files equal this output (no drift),
 that no logo or mark contains <text>, <image> or a data: URL, and that only
 palette colours appear.
@@ -106,10 +110,13 @@ def persian_wordmark():
     zx, rx, dl = 6, 26, 40
     dv, nx, ax = 56, 68, 84
     d = " ".join([
-        "M%d -7 Q%d 6 %d 13" % (zx + 5, zx + 5, zx - 6),        # zain body
-        "M%d -7 Q%d 6 %d 13" % (rx + 5, rx + 5, rx - 6),        # reh
-        "M%d -19 L%d 0 L%d 0" % (dv - 7, dv, dl),               # dal: head stroke, baseline tail
-        "M%d -12 L%d 0 L%d 0" % (nx, nx, dv),                   # initial noon tooth, joined to dal
+        "M%d -8 Q%d 8 %d 14" % (zx + 5, zx + 6, zx - 6),        # zain body
+        "M%d -8 Q%d 8 %d 14" % (rx + 5, rx + 6, rx - 6),        # reh
+        # dal (D-0144): a sloped head that turns softly into the baseline, which
+        # lifts at its left end like a pen stroke leaving the page.
+        "M%d -20 Q%d -9 %d -2 Q%d 0 %d 0 L%d 0 Q%d 0 %d -4"
+        % (dv - 9, dv - 3, dv, dv, dv - 4, dl + 3, dl - 1, dl - 1),
+        "M%d -12 L%d -2 Q%d 0 %d 0 L%d 0" % (nx, nx, nx, nx - 3, dv - 2),   # initial noon tooth, joined to dal
         "M%d -33 L%d 0" % (ax, ax),                             # alef
     ])
     dots = [(zx + 5, -18), (nx, -23)]
@@ -121,15 +128,30 @@ def _stroke(d, colour, w=6):
             'stroke-linejoin="round"/>' % (d, colour, w))
 
 
-def mark_group(tile, peak, dot, size=64, x=0, y=0, stroke=7.5):
+#: The mark on a 64-unit grid: (left page, right page, alef spine, diamond dot).
+#: Filled paths only; the dark gaps either side of the spine separate the shapes,
+#: so the monochrome mark needs no tile.
+_MARK_LEFT = "M8 25 C15 21 23 21 28.5 25 L28.5 53 C23 49 15 49 8 53 Z"
+_MARK_RIGHT = "M37.5 26 C43 22 49 19 56 12 L56 46 C49 47.5 42 49.5 37.5 53 Z"
+_MARK_ALEF = "M29.6 17 Q32.5 14.6 35.8 14 L33.9 54.6 Q32 56 30.2 54.6 Z"
+#: favicon: the spine and dot are drawn heavier, because 16 px leaves about one
+#: device pixel for the regular alef.
+_MARK_ALEF_BOLD = "M28.8 17 Q32.5 13.8 37 13 L35 55 Q32 57 29.4 55 Z"
+
+
+def _diamond(cx, cy, r):
+    return "M%g %g L%g %g L%g %g L%g %g Z" % (cx, cy - r, cx + r, cy, cx, cy + r, cx - r, cy)
+
+
+def mark_group(tile, pages, alef, size=64, x=0, y=0, bold=False):
     """The mark on a 64-unit grid. tile=None for the bare (monochrome) mark."""
     s = size / 64.0
     g = ['<g transform="translate(%g %g) scale(%g)">' % (x, y, s)]
     if tile:
         g.append('<rect width="64" height="64" rx="15" fill="%s"/>' % tile)
-    g.append('<path d="M15 47 L32 15 L49 47" fill="none" stroke="%s" stroke-width="%g" '
-             'stroke-linecap="round" stroke-linejoin="round"/>' % (peak, stroke))
-    g.append('<circle cx="32" cy="39" r="4.6" fill="%s"/>' % dot)
+    g.append('<path d="%s %s" fill="%s"/>' % (_MARK_LEFT, _MARK_RIGHT, pages))
+    g.append('<path d="%s %s" fill="%s"/>' % (_MARK_ALEF_BOLD if bold else _MARK_ALEF,
+                                             _diamond(33.6, 7.2, 4.6 if bold else 3.8), alef))
     g.append("</g>")
     return "".join(g)
 
@@ -142,7 +164,7 @@ def _svg(w, h, body, title, desc=""):
 
 
 MARK_SCHEMES = {
-    # name: (tile, peak, dot)   -- used on:
+    # name: (tile, pages, alef and dot)   -- used on:
     "mark": (GREEN, SAND, AMBER),          # default app icon (dark tile)
     "mark-light": (CREAM, GREEN, AMBER),   # on dark backgrounds, where a dark tile would vanish
     "mark-mono": (None, GREEN, GREEN),     # one colour, no tile (print, stamps)
@@ -157,22 +179,22 @@ LOGO_SCHEMES = {
 
 
 def mark_svg(name):
-    tile, peak, dot = MARK_SCHEMES[name]
-    return _svg(64, 64, mark_group(tile, peak, dot), "Andarz")
+    tile, pages, alef = MARK_SCHEMES[name]
+    return _svg(64, 64, mark_group(tile, pages, alef), "Andarz")
 
 
 def favicon_svg():
-    # 16 px is 4 device pixels per 16 grid units: a slightly heavier peak and dot.
-    return _svg(64, 64, mark_group(GREEN, SAND, AMBER, stroke=9) .replace('r="4.6"', 'r="5.6"'), "Andarz")
+    # 16 px is 4 grid units per device pixel: a heavier spine and dot.
+    return _svg(64, 64, mark_group(GREEN, SAND, AMBER, bold=True), "Andarz")
 
 
 def logo_svg(name):
     mk, lat, per, bg = LOGO_SCHEMES[name]
-    tile, peak, dot = MARK_SCHEMES[mk]
+    tile, pages, alef = MARK_SCHEMES[mk]
     ld, lw = latin_wordmark()
     pd, dots, pw = persian_wordmark()
     W, H = 104 + lw + 10, 112
-    body = [mark_group(tile, peak, dot, size=72, x=8, y=20)]
+    body = [mark_group(tile, pages, alef, size=72, x=8, y=20)]
     body.append('<g transform="translate(100 58)">%s</g>' % _stroke(ld, lat, 6))
     px = 100 + lw - pw * 0.78
     pgrp = _stroke(pd, per, 6) + "".join('<circle cx="%g" cy="%g" r="3.8" fill="%s"/>' % (cx, cy, per)
@@ -227,8 +249,11 @@ def banner_svg():
             '<rect width="64" height="64" rx="15" fill="%s"/>' % GREEN,
             '<rect width="64" height="64" rx="15" fill="%s" stroke="%s" stroke-opacity="0.45" stroke-width="1"/>'
             % (GREEN, SAND)),
-        '<g class="fade d1" transform="translate(252 122) scale(1.55)">%s</g>' % _stroke(ld, CREAM, 6),
-        '<g class="fade d2" transform="translate(%g 126) scale(1.2)">%s</g>' % (252 + lw * 1.55 + 26, per),
+        # D-0144: the fade animation sets a CSS transform, which replaces an SVG transform
+        # attribute on the same element (MEASURED in Chromium: both wordmarks ended at the
+        # top-left corner). Position on an outer group, animate an inner one.
+        '<g transform="translate(252 122) scale(1.55)"><g class="fade d1">%s</g></g>' % _stroke(ld, CREAM, 6),
+        '<g transform="translate(%g 126) scale(1.2)"><g class="fade d2">%s</g></g>' % (252 + lw * 1.55 + 26, per),
         '<text x="252" y="188" class="t sub fade d2">Local · bilingual · evidence-first financial assistant</text>',
         "".join(chips).replace("<g ", '<g class="fade d3" ', 1) if False else
         '<g class="fade d3">%s</g>' % "".join(chips),
