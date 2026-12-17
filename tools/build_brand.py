@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-build_brand.py -- the single source of the Andarz (اندرز) brand assets (D-0143).
+build_brand.py -- the single source of the Andarz (اندرز) brand assets (D-0143; new mark D-0144).
 
     python3 tools/build_brand.py            # rewrite assets/brand/*.svg
     python3 tools/build_brand.py --check    # exit 1 if any committed file differs
 
-Every asset is hand-designed geometry written out here: no raster, no font, no
-<text> element in a logo or mark. Both wordmarks -- Latin "Andarz" and Persian
-«اندرز» -- are monoline strokes drawn on a grid, so they cannot depend on a font
-being installed and carry no font licence. The palette is the owner's
+Every asset is geometry written out here: no raster, no font file, no <text>
+element in a logo or mark. The wordmarks (D-0145) are outlines of two SIL OFL-1.1
+fonts -- Sora SemiBold for «Andarz», Vazirmatn Bold for «اندرز», shaped by
+HarfBuzz -- frozen as path data in tools/brand_glyphs.py by the dev-only
+tools/extract_brand_glyphs.py, so this file stays standard-library only and no
+logo depends on an installed font. The palette is the owner's
 (colorhunt 09251c-a55704-f3d2af-f8eadc).
 
-The mark: an "A" drawn as a rising peak with a lamp-like dot in its counter --
-"andarz" is counsel/advice, and the dot is the point of insight under the
-trend. Two strokes and a circle, so it stays legible at 16 px.
+The mark (D-0145): three feathers of the Simorgh. In the Shahnameh the Simorgh,
+the bird of wisdom, gives Zal a feather to burn whenever he needs her counsel --
+andarz. The feathers rise from one root and lengthen as they climb, so the mark
+also reads as a rising fan: counsel that grows. Each feather is a lens between two
+circular arcs (constructed geometry, no freehand curves); the gaps between them are
+cut with masks, so every variant is transparent where it should be. It replaces the
+D-0143 chevron-and-dot (generic, close to an existing telecom brand) and the
+short-lived D-0144 book.
 tests/test_d0143.py checks the committed files equal this output (no drift),
 that no logo or mark contains <text>, <image> or a data: URL, and that only
 palette colours appear.
@@ -34,104 +41,68 @@ PALETTE = (GREEN, AMBER, SAND, CREAM)
 # ---------------------------------------------------------------------------
 # geometry
 # ---------------------------------------------------------------------------
+import math                                                       # noqa: E402
+
+import brand_glyphs as BG                                         # noqa: E402
+
+#: Feathers on the 64-unit grid: (root, tip), drawn bottom to top. One root, so the
+#: fan opens from a single point; the tips climb and the top feather is longest.
+FEATHER_ROOT = (14.5, 54.5)
+FEATHER_TIPS = ((59.0, 45.0), (55.0, 23.0), (42.5, 6.5))
+#: Lens shape: outer arc radius and inner arc radius as multiples of the chord.
+#: A smaller outer ratio is a fuller feather (the favicon uses a fuller one).
+LENS_OUTER, LENS_INNER = 0.60, 1.05
+LENS_OUTER_BOLD = 0.555
+GAP = 2.6          # width of the cut between feathers, grid units
 
 
-def _ell(cx, cy, rx, ry):
-    return ("M%g %g A%g %g 0 1 0 %g %g A%g %g 0 1 0 %g %g"
-            % (cx - rx, cy, rx, ry, cx + rx, cy, rx, ry, cx - rx, cy))
+def _num(v):
+    s = "%.2f" % v
+    return s.rstrip("0").rstrip(".") if "." in s else s
 
 
-def _shift(d, dx):
-    """Shift an absolute M/L/Q/A path horizontally by dx."""
-    out, toks, i = [], d.replace(",", " ").split(), 0
-    while i < len(toks):
-        t = toks[i]
-        cmd, rest = t[0], t[1:]
-        if cmd in "MLQ":
-            nums = [rest] if rest else []
-            j = i + 1
-            need = 2 if cmd in "ML" else 4
-            while len(nums) < need:
-                nums.append(toks[j])
-                j += 1
-            vals = [float(v) for v in nums]
-            for k in range(0, len(vals), 2):
-                vals[k] += dx
-            out.append(cmd + " ".join("%g" % v for v in vals))
-            i = j
-        elif cmd == "A":
-            nums = [rest] if rest else []
-            j = i + 1
-            while len(nums) < 7:
-                nums.append(toks[j])
-                j += 1
-            vals = [float(v) for v in nums]
-            vals[5] += dx
-            out.append("A" + " ".join("%g" % v for v in vals))
-            i = j
-        else:
-            out.append(t)
-            i += 1
-    return " ".join(out)
+def feather_d(tip, outer=LENS_OUTER, inner=LENS_INNER, root=FEATHER_ROOT):
+    """A lens from root to tip: outer arc bulging up-left, flatter inner arc back."""
+    ch = math.dist(root, tip)
+    r1, r2 = outer * ch, inner * ch
+    return "M%s %s A%s %s 0 0 1 %s %s A%s %s 0 0 0 %s %s Z" % (
+        _num(root[0]), _num(root[1]), _num(r1), _num(r1), _num(tip[0]), _num(tip[1]),
+        _num(r2), _num(r2), _num(root[0]), _num(root[1]))
 
 
-#: Latin glyphs, baseline y=0, x from 0. (path, advance width). Stroke 6, round caps.
-_LATIN = {
-    "A": ("M0 0 L13 -34 L26 0 M6 -13 L20 -13", 26),
-    "n": ("M0 -24 L0 0 M0 -13 Q0 -24 9 -24 Q18 -24 18 -13 L18 0", 18),
-    "d": (_ell(9, -12, 9, 12) + " M18 -35 L18 0", 18),
-    "a": (_ell(9, -12, 9, 12) + " M18 -24 L18 0", 18),
-    "r": ("M0 -24 L0 0 M0 -12 Q0 -24 12 -24", 12),
-    "z": ("M0 -24 L16 -24 L0 0 L16 0", 16),
-}
-_LATIN_GAP = 7
-
-
-def latin_wordmark(text="Andarz"):
-    """(path d, width) of the Latin wordmark, x from 0, baseline 0."""
-    x, parts = 0.0, []
-    for ch in text:
-        d, w = _LATIN[ch]
-        parts.append(_shift(d, x))
-        x += w + _LATIN_GAP
-    return " ".join(parts), x - _LATIN_GAP
-
-
-def persian_wordmark():
+def mark_group(tile, lower, top, size=64, x=0, y=0, bold=False, uid="m"):
     """
-    «اندرز», drawn left to right as it appears: ز ر دـ ـن ا (alef and reh do not join
-    to the left; initial noon joins final dal). Baseline 0, x from 0. Returns
-    (stroke path, [dot centres], width).
+    The mark on a 64-unit grid. tile=None for the bare (monochrome) mark.
+    lower: colour of the two lower feathers; top: the long top feather.
+    uid keeps mask ids unique when one file holds the mark more than once.
     """
-    zx, rx, dl = 6, 26, 40
-    dv, nx, ax = 56, 68, 84
-    d = " ".join([
-        "M%d -7 Q%d 6 %d 13" % (zx + 5, zx + 5, zx - 6),        # zain body
-        "M%d -7 Q%d 6 %d 13" % (rx + 5, rx + 5, rx - 6),        # reh
-        "M%d -19 L%d 0 L%d 0" % (dv - 7, dv, dl),               # dal: head stroke, baseline tail
-        "M%d -12 L%d 0 L%d 0" % (nx, nx, dv),                   # initial noon tooth, joined to dal
-        "M%d -33 L%d 0" % (ax, ax),                             # alef
-    ])
-    dots = [(zx + 5, -18), (nx, -23)]
-    return d, dots, ax + 3
-
-
-def _stroke(d, colour, w=6):
-    return ('<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linecap="round" '
-            'stroke-linejoin="round"/>' % (d, colour, w))
-
-
-def mark_group(tile, peak, dot, size=64, x=0, y=0, stroke=7.5):
-    """The mark on a 64-unit grid. tile=None for the bare (monochrome) mark."""
     s = size / 64.0
+    outer = LENS_OUTER_BOLD if bold else LENS_OUTER
+    ds = [feather_d(t, outer) for t in FEATHER_TIPS]
+    cols = (lower, lower, top)
     g = ['<g transform="translate(%g %g) scale(%g)">' % (x, y, s)]
     if tile:
         g.append('<rect width="64" height="64" rx="15" fill="%s"/>' % tile)
-    g.append('<path d="M15 47 L32 15 L49 47" fill="none" stroke="%s" stroke-width="%g" '
-             'stroke-linecap="round" stroke-linejoin="round"/>' % (peak, stroke))
-    g.append('<circle cx="32" cy="39" r="4.6" fill="%s"/>' % dot)
+    # Feather i is masked by every feather above it, widened by GAP: a real gap,
+    # transparent on any background.
+    defs = []
+    for i in range(len(ds) - 1):
+        cut = "".join('<path d="%s" fill="black" stroke="black" stroke-width="%g" '
+                      'stroke-linejoin="round"/>' % (d, GAP) for d in ds[i + 1:])
+        defs.append('<mask id="%s-f%d" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">'
+                    '<rect width="64" height="64" fill="white"/>%s</mask>' % (uid, i, cut))
+    g.append("<defs>%s</defs>" % "".join(defs))
+    for i, (d, c) in enumerate(zip(ds, cols)):
+        m = ' mask="url(#%s-f%d)"' % (uid, i) if i < len(ds) - 1 else ""
+        g.append('<path d="%s" fill="%s"%s/>' % (d, c, m))
     g.append("</g>")
     return "".join(g)
+
+
+def wordmark(d, colour, x, baseline, scale):
+    """A frozen wordmark outline (tools/brand_glyphs.py) placed at x, baseline."""
+    return '<g transform="translate(%g %g) scale(%g)"><path d="%s" fill="%s"/></g>' % (
+        x, baseline, scale, d, colour)
 
 
 def _svg(w, h, body, title, desc=""):
@@ -142,53 +113,54 @@ def _svg(w, h, body, title, desc=""):
 
 
 MARK_SCHEMES = {
-    # name: (tile, peak, dot)   -- used on:
+    # name: (tile, lower feathers, top feather)   -- used on:
     "mark": (GREEN, SAND, AMBER),          # default app icon (dark tile)
     "mark-light": (CREAM, GREEN, AMBER),   # on dark backgrounds, where a dark tile would vanish
     "mark-mono": (None, GREEN, GREEN),     # one colour, no tile (print, stamps)
 }
 
 LOGO_SCHEMES = {
-    # name: (mark scheme, latin colour, persian colour, background or None)
-    "logo": ("mark", GREEN, AMBER, None),            # light backgrounds (default)
-    "logo-dark": ("mark-light", CREAM, SAND, None),  # dark backgrounds
-    "logo-mono": ("mark-mono", GREEN, GREEN, None),
+    # name: (mark scheme, latin colour, persian colour, rule colour)
+    "logo": ("mark", GREEN, GREEN, AMBER),          # light backgrounds (default)
+    "logo-dark": ("mark-light", CREAM, SAND, AMBER),  # dark backgrounds
+    "logo-mono": ("mark-mono", GREEN, GREEN, GREEN),
 }
+
+#: Horizontal lockup: mark | «Andarz» | rule | «اندرز». One baseline, the Latin cap
+#: height equal to the Persian alef height, so neither script is the subtitle.
+LOCKUP = {"h": 96, "mark": 72, "mark_x": 4, "text_x": 98, "baseline": 64, "scale": 0.36,
+          "gap": 20, "rule_w": 2}
 
 
 def mark_svg(name):
-    tile, peak, dot = MARK_SCHEMES[name]
-    return _svg(64, 64, mark_group(tile, peak, dot), "Andarz")
+    tile, lower, top = MARK_SCHEMES[name]
+    return _svg(64, 64, mark_group(tile, lower, top), "Andarz")
 
 
 def favicon_svg():
-    # 16 px is 4 device pixels per 16 grid units: a slightly heavier peak and dot.
-    return _svg(64, 64, mark_group(GREEN, SAND, AMBER, stroke=9) .replace('r="4.6"', 'r="5.6"'), "Andarz")
+    # 16 px is 4 grid units per device pixel: fuller feathers.
+    return _svg(64, 64, mark_group(GREEN, SAND, AMBER, bold=True), "Andarz")
 
 
 def logo_svg(name):
-    mk, lat, per, bg = LOGO_SCHEMES[name]
-    tile, peak, dot = MARK_SCHEMES[mk]
-    ld, lw = latin_wordmark()
-    pd, dots, pw = persian_wordmark()
-    W, H = 104 + lw + 10, 112
-    body = [mark_group(tile, peak, dot, size=72, x=8, y=20)]
-    body.append('<g transform="translate(100 58)">%s</g>' % _stroke(ld, lat, 6))
-    px = 100 + lw - pw * 0.78
-    pgrp = _stroke(pd, per, 6) + "".join('<circle cx="%g" cy="%g" r="3.8" fill="%s"/>' % (cx, cy, per)
-                                          for cx, cy in dots)
-    body.append('<g transform="translate(%g 92) scale(0.78)">%s</g>' % (px, pgrp))
-    if bg:
-        body.insert(0, '<rect width="%g" height="%g" rx="18" fill="%s"/>' % (W, H, bg))
-    return _svg(W, H, "".join(body), "Andarz — اندرز",
+    mk, lat, per, rule = LOGO_SCHEMES[name]
+    tile, lower, top = MARK_SCHEMES[mk]
+    L = LOCKUP
+    k, base = L["scale"], L["baseline"]
+    lx = L["text_x"]
+    rx = lx + BG.LATIN_BOX[2] * k + L["gap"]
+    px = rx + L["rule_w"] + L["gap"] - BG.PERSIAN_BOX[0] * k
+    W = px + BG.PERSIAN_BOX[2] * k + 6
+    body = [mark_group(tile, lower, top, size=L["mark"], x=L["mark_x"], y=(L["h"] - L["mark"]) / 2.0),
+            wordmark(BG.LATIN_D, lat, lx, base, k),
+            '<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (
+                round(rx, 2), base - 100 * k, L["rule_w"], 100 * k, rule),
+            wordmark(BG.PERSIAN_D, per, round(px, 2), base, k)]
+    return _svg(round(W), L["h"], "".join(body), "Andarz — اندرز",
                 "Andarz (Persian: اندرز, counsel): local, bilingual financial assistant")
 
 
 def banner_svg():
-    ld, lw = latin_wordmark()
-    pd, dots, pw = persian_wordmark()
-    per = _stroke(pd, SAND, 6) + "".join('<circle cx="%g" cy="%g" r="3.8" fill="%s"/>' % (cx, cy, SAND)
-                                          for cx, cy in dots)
     chips = []
     x = 252
     for label_d, w in ((("Crypto",), 104), (("Forex",), 96), (("US stocks",), 128), (("Macro",), 96),
@@ -223,13 +195,18 @@ def banner_svg():
         '<path class="line" d="%s" fill="none" stroke="%s" stroke-width="4" stroke-linejoin="round" '
         'stroke-linecap="round"/>' % (trend, AMBER),
         '<circle class="pulse" cx="1068" cy="104" r="9" fill="%s"/>' % SAND,
-        mark_group(GREEN, SAND, AMBER, size=150, x=60, y=56).replace(
+        mark_group(GREEN, SAND, AMBER, size=150, x=60, y=56, uid="b").replace(
             '<rect width="64" height="64" rx="15" fill="%s"/>' % GREEN,
             '<rect width="64" height="64" rx="15" fill="%s" stroke="%s" stroke-opacity="0.45" stroke-width="1"/>'
             % (GREEN, SAND)),
-        '<g class="fade d1" transform="translate(252 122) scale(1.55)">%s</g>' % _stroke(ld, CREAM, 6),
-        '<g class="fade d2" transform="translate(%g 126) scale(1.2)">%s</g>' % (252 + lw * 1.55 + 26, per),
-        '<text x="252" y="188" class="t sub fade d2">Local · bilingual · evidence-first financial assistant</text>',
+        # D-0144: the fade animation sets a CSS transform, which replaces an SVG transform
+        # attribute on the same element (MEASURED in Chromium: both wordmarks ended at the
+        # top-left corner). Position on an outer group, animate an inner one.
+        '<g transform="translate(252 0)"><g class="fade d1">%s</g></g>' % wordmark(BG.LATIN_D, CREAM, 0, 128, 0.6),
+        '<g transform="translate(%g 0)"><g class="fade d2">%s</g></g>' % (
+            round(252 + BG.LATIN_BOX[2] * 0.6 + 34 - BG.PERSIAN_BOX[0] * 0.6, 2),
+            wordmark(BG.PERSIAN_D, SAND, 0, 128, 0.6)),
+        '<text x="252" y="190" class="t sub fade d2">Local · bilingual · evidence-first financial assistant</text>',
         "".join(chips).replace("<g ", '<g class="fade d3" ', 1) if False else
         '<g class="fade d3">%s</g>' % "".join(chips),
         '<text x="252" y="306" class="mono fade d4">$ python scripts/ui.py<tspan class="cur" fill="%s"> ▌</tspan>'
