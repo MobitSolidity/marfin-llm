@@ -160,59 +160,166 @@ def logo_svg(name):
                 "Andarz (Persian: اندرز, counsel): local, bilingual financial assistant")
 
 
+def _smooth(pts):
+    """Catmull-Rom through pts as cubic Beziers (rounded to 0.1)."""
+    d = ["M%s %s" % (_num(pts[0][0]), _num(pts[0][1]))]
+    for i in range(len(pts) - 1):
+        p0, p1, p2 = pts[max(i - 1, 0)], pts[i], pts[i + 1]
+        p3 = pts[min(i + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6.0, p1[1] + (p2[1] - p0[1]) / 6.0)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6.0, p2[1] - (p3[1] - p1[1]) / 6.0)
+        d.append("C%s %s %s %s %s %s" % tuple(_num(v) for v in c1 + c2 + p2))
+    return " ".join(d)
+
+
+def _line(key, colour, x, baseline, cap, extra=""):
+    """A frozen banner text line (tools/brand_glyphs.BANNER), cap height `cap` px."""
+    d = BG.BANNER[key][0]
+    return ('<path transform="translate(%s %s) scale(%s)" fill="%s"%s d="%s"/>'
+            % (_num(x), _num(baseline), _num(cap / 100.0), colour, extra, d))
+
+
+#: D-0146 banner geometry (1200 x 380 user units).
+BANNER_W, BANNER_H = 1200, 380
+#: The price series under the text: rises from left to the top-right corner, with
+#: honest wiggles (a straight line reads as a promise).
+_SERIES = ((-10, 362), (100, 356), (200, 362), (300, 352), (400, 358), (500, 350), (600, 356),
+           (700, 344), (800, 346), (890, 326), (970, 326), (1040, 262), (1090, 196), (1140, 138),
+           (1210, 96))
+#: Embers rising from the feather (Shahnameh: Zal burns the feather to call the Simorgh).
+#: (x, y start, drift x, rise, radius, duration s, delay s, colour index)
+_EMBERS = ((150, 238, -14, 150, 2.2, 6.5, 0.0, 0), (176, 214, 10, 170, 1.6, 7.5, 1.1, 1),
+           (204, 196, -6, 160, 2.6, 6.0, 2.3, 0), (226, 176, 16, 140, 1.4, 8.0, 0.6, 1),
+           (190, 228, 22, 180, 1.8, 7.0, 3.4, 0), (240, 160, -10, 130, 2.0, 6.8, 4.2, 1),
+           (162, 250, 6, 190, 1.3, 8.4, 5.0, 0), (214, 206, -20, 150, 1.7, 7.2, 1.8, 1),
+           (250, 186, 8, 120, 1.2, 6.2, 2.9, 0), (182, 240, -4, 200, 2.4, 9.0, 3.9, 0),
+           (232, 222, 14, 160, 1.5, 7.8, 5.6, 1), (142, 262, -8, 170, 1.9, 8.8, 0.3, 1))
+
+
 def banner_svg():
-    chips = []
-    x = 252
-    for label_d, w in ((("Crypto",), 104), (("Forex",), 96), (("US stocks",), 128), (("Macro",), 96),
-                       (("85 tools",), 116)):
-        chips.append('<g transform="translate(%d 238)"><rect width="%d" height="30" rx="15" fill="%s" '
-                     'fill-opacity="0.9" stroke="%s" stroke-opacity="0.55"/>'
-                     '<text x="%d" y="20" text-anchor="middle" class="t chip">%s</text></g>'
-                     % (x, w, GREEN, SAND, w // 2, label_d[0]))
-        x += w + 10
+    W, H = BANNER_W, BANNER_H
+    pal = (AMBER, SAND)
     style = (
         "<style>"
-        ".t{font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif}"
-        ".chip{font-size:15px;font-weight:600;fill:%s}"
-        ".sub{font-size:21px;fill:%s}"
-        ".mono{font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:17px;fill:%s}"
-        ".line{stroke-dasharray:1500;animation:draw 3s ease-out .3s both}"
-        ".fade{animation:in .9s ease-out both}"
-        ".d1{animation-delay:.2s}.d2{animation-delay:.7s}.d3{animation-delay:1.2s}.d4{animation-delay:1.7s}"
-        ".cur{animation:blink 1s steps(1) infinite}"
-        ".pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:1068px 104px}"
-        "@keyframes draw{from{stroke-dashoffset:1500}to{stroke-dashoffset:0}}"
-        "@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+        ".fade{animation:in 1s cubic-bezier(.2,.7,.2,1) both}"
+        ".d1{animation-delay:.25s}.d2{animation-delay:.55s}.d3{animation-delay:.85s}"
+        ".d4{animation-delay:1.15s}.d5{animation-delay:1.45s}"
+        ".rise{animation:rise 1.4s cubic-bezier(.2,.7,.2,1) both}"
+        ".sway{transform-box:view-box;transform-origin:%spx %spx;animation:sway 7s ease-in-out 1.4s infinite}"
+        ".glow{transform-box:view-box;transform-origin:196px 196px;animation:breathe 5s ease-in-out infinite}"
+        ".orbit{transform-box:view-box;transform-origin:196px 196px;animation:spin 48s linear infinite}"
+        ".orbit2{transform-box:view-box;transform-origin:196px 196px;animation:spin 72s linear infinite reverse}"
+        ".line{stroke-dasharray:1700;animation:draw 3.2s cubic-bezier(.4,0,.2,1) .4s both}"
+        ".area{animation:show 2s ease-out 1.6s both}"
+        ".ember{opacity:0;animation:ember var(--t) ease-out var(--d) infinite}"
+        ".cur{animation:blink 1.05s steps(1) infinite}"
+        "@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}"
+        "@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}"
+        "@keyframes sway{0%%,100%%{transform:rotate(0deg)}50%%{transform:rotate(-2.2deg)}}"
+        "@keyframes breathe{0%%,100%%{opacity:.55;transform:scale(1)}50%%{opacity:1;transform:scale(1.08)}}"
+        "@keyframes spin{to{transform:rotate(360deg)}}"
+        "@keyframes draw{from{stroke-dashoffset:1700}to{stroke-dashoffset:0}}"
+        "@keyframes show{from{opacity:0}to{opacity:1}}"
+        "@keyframes ember{0%%{opacity:0;transform:translate(0,0)}15%%{opacity:.95}"
+        "100%%{opacity:0;transform:translate(var(--x),var(--y))}}"
         "@keyframes blink{50%%{opacity:0}}"
-        "@keyframes pulse{0%%,100%%{opacity:.9}50%%{opacity:.3}}"
-        "@media (prefers-reduced-motion:reduce){.line,.fade,.cur,.pulse{animation:none}}"
-        "</style>" % (CREAM, SAND, SAND))
-    trend = "M0 322 L130 314 L240 318 L340 306 L440 310 L540 300 L640 302 L740 284 L850 262 L940 200 L1010 148 L1068 104 L1200 74"
+        "@media (prefers-reduced-motion:reduce){.fade,.rise,.sway,.glow,.orbit,.orbit2,.line,.area,.ember,.cur"
+        "{animation:none}.ember{opacity:.6}}"
+        "</style>" % (_num(96 + 188 * FEATHER_ROOT[0] / 64.0), _num(100 + 188 * FEATHER_ROOT[1] / 64.0)))
+    defs = (
+        "<defs>"
+        '<radialGradient id="bg-glow" cx="196" cy="196" r="230" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="%s" stop-opacity=".55"/><stop offset=".45" stop-color="%s" stop-opacity=".16"/>'
+        '<stop offset="1" stop-color="%s" stop-opacity="0"/></radialGradient>'
+        '<radialGradient id="bg-sky" cx="1060" cy="40" r="620" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="%s" stop-opacity=".10"/><stop offset="1" stop-color="%s" stop-opacity="0"/>'
+        '</radialGradient>'
+        '<linearGradient id="bg-line" x1="0" y1="0" x2="%d" y2="0" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="%s" stop-opacity="0"/><stop offset=".35" stop-color="%s" stop-opacity=".7"/>'
+        '<stop offset="1" stop-color="%s"/></linearGradient>'
+        '<linearGradient id="bg-area" x1="0" y1="90" x2="0" y2="%d" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="%s" stop-opacity=".22"/><stop offset="1" stop-color="%s" stop-opacity="0"/>'
+        '</linearGradient>'
+        '<filter id="bg-blur" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="3"/></filter>'
+        '<clipPath id="bg-clip"><rect width="%d" height="%d" rx="28"/></clipPath>'
+        "</defs>" % (AMBER, AMBER, AMBER, SAND, SAND, W, AMBER, AMBER, SAND, H, AMBER, AMBER, W, H))
+    series = _smooth(_SERIES)
+    grid = "".join('<path d="M0 %d H%d" stroke="%s" stroke-opacity=".05"/>' % (y, W, SAND)
+                   for y in (100, 160, 220, 280, 340))
+    candles = []
+    for k, (x, y) in enumerate(_SERIES[1:-1]):
+        up = k % 3 != 1
+        h = 18 + (k * 7) % 16
+        candles.append('<rect x="%s" y="%s" width="10" height="%d" rx="2" fill="%s" fill-opacity="%s"/>'
+                       % (_num(x - 5), _num(y - h / 2.0), h, SAND if up else AMBER, ".07" if up else ".10"))
+    embers = "".join(
+        '<circle class="ember" cx="%s" cy="%s" r="%s" fill="%s" style="--x:%dpx;--y:-%dpx;--t:%ss;--d:%ss"/>'
+        % (_num(x), _num(y), _num(r), pal[c], dx, rise, _num(t), _num(dl))
+        for x, y, dx, rise, r, t, dl, c in _EMBERS)
+    orbit = ('<g class="orbit"><circle cx="196" cy="196" r="128" fill="none" stroke="%s" stroke-opacity=".16" '
+             'stroke-dasharray="2 9"/><circle cx="324" cy="196" r="3.4" fill="%s"/></g>'
+             '<g class="orbit2"><circle cx="196" cy="196" r="156" fill="none" stroke="%s" stroke-opacity=".07"/>'
+             '<circle cx="196" cy="40" r="2.4" fill="%s" fill-opacity=".8"/></g>' % (SAND, AMBER, SAND, SAND))
+    feathers = mark_group(None, SAND, AMBER, size=188, x=96, y=100, uid="b")
+    # Text column. The Latin cap height equals the Persian alef height (one baseline).
+    tx, cap, base = 360, 64, 150
+    k = cap / 100.0
+    rx = tx + BG.LATIN_BOX[2] * k + 24
+    px = rx + 3 + 24 - BG.PERSIAN_BOX[0] * k
+    chips, cx = [], tx
+    for key in ("chip_local", "chip_crypto", "chip_forex", "chip_stocks", "chip_macro", "chip_tools"):
+        w = BG.BANNER[key][1] * 0.12 + 34
+        first = key == "chip_local"
+        chips.append('<rect x="%s" y="262" width="%s" height="34" rx="17" fill="%s" fill-opacity="%s" stroke="%s" '
+                     'stroke-opacity="%s"/>' % (_num(cx), _num(w), AMBER if first else GREEN,
+                                                ".9" if first else ".6", AMBER if first else SAND,
+                                                "1" if first else ".35"))
+        chips.append(_line(key, CREAM if first else SAND, cx + 17, 285, 12))
+        cx += w + 10
+    cmd_w = BG.BANNER["cmd"][1] * 0.145
+    n = 22
+    vals = ";".join(_num(cmd_w * min(i, n) / n) for i in range(n + 1))
+    typing = ('<clipPath id="bg-type"><rect x="%s" y="316" height="34" width="%s">'
+              '<animate attributeName="width" values="0;%s" keyTimes="%s" dur="3.6s" calcMode="discrete" '
+              'fill="freeze"/></rect></clipPath>'
+              % (_num(tx - 2), _num(cmd_w + 4), vals,
+                 ";".join(["0", "0.5"] + [_num(0.5 + 0.5 * i / n) for i in range(1, n + 1)])))
+    # keyTimes and values must have the same length: 0, hold, then n steps.
     body = [
-        style,
-        '<rect width="1200" height="340" rx="26" fill="%s"/>' % GREEN,
-        '<path d="%s L1200 340 L0 340 Z" fill="%s" fill-opacity="0.10" class="fade d3"/>' % (trend, AMBER),
-        '<path class="line" d="%s" fill="none" stroke="%s" stroke-width="4" stroke-linejoin="round" '
-        'stroke-linecap="round"/>' % (trend, AMBER),
-        '<circle class="pulse" cx="1068" cy="104" r="9" fill="%s"/>' % SAND,
-        mark_group(GREEN, SAND, AMBER, size=150, x=60, y=56, uid="b").replace(
-            '<rect width="64" height="64" rx="15" fill="%s"/>' % GREEN,
-            '<rect width="64" height="64" rx="15" fill="%s" stroke="%s" stroke-opacity="0.45" stroke-width="1"/>'
-            % (GREEN, SAND)),
-        # D-0144: the fade animation sets a CSS transform, which replaces an SVG transform
-        # attribute on the same element (MEASURED in Chromium: both wordmarks ended at the
-        # top-left corner). Position on an outer group, animate an inner one.
-        '<g transform="translate(252 0)"><g class="fade d1">%s</g></g>' % wordmark(BG.LATIN_D, CREAM, 0, 128, 0.6),
-        '<g transform="translate(%g 0)"><g class="fade d2">%s</g></g>' % (
-            round(252 + BG.LATIN_BOX[2] * 0.6 + 34 - BG.PERSIAN_BOX[0] * 0.6, 2),
-            wordmark(BG.PERSIAN_D, SAND, 0, 128, 0.6)),
-        '<text x="252" y="190" class="t sub fade d2">Local · bilingual · evidence-first financial assistant</text>',
-        "".join(chips).replace("<g ", '<g class="fade d3" ', 1) if False else
-        '<g class="fade d3">%s</g>' % "".join(chips),
-        '<text x="252" y="306" class="mono fade d4">$ python scripts/ui.py<tspan class="cur" fill="%s"> ▌</tspan>'
-        '</text>' % AMBER,
+        style, defs,
+        '<g clip-path="url(#bg-clip)">',
+        '<rect width="%d" height="%d" fill="%s"/>' % (W, H, GREEN),
+        '<rect width="%d" height="%d" fill="url(#bg-sky)"/>' % (W, H),
+        grid,
+        '<g class="area">%s</g>' % "".join(candles),
+        '<path class="area" d="%s L%d %d L-10 %d Z" fill="url(#bg-area)"/>' % (series, W + 10, H, H),
+        '<path class="line" d="%s" fill="none" stroke="url(#bg-line)" stroke-width="3.5" stroke-linecap="round"/>'
+        % series,
+        '<path id="bg-series" d="%s" fill="none"/>' % series,
+        '<circle r="9" fill="%s" fill-opacity=".55" filter="url(#bg-blur)"><animateMotion dur="9s" begin="3.6s" '
+        'repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#bg-series"/>'
+        '</animateMotion></circle>' % AMBER,
+        '<circle cx="%s" cy="%s" r="5" fill="%s"/>' % (_num(_SERIES[-2][0]), _num(_SERIES[-2][1]), SAND),
+        '<circle class="glow" cx="196" cy="196" r="230" fill="url(#bg-glow)"/>',
+        orbit,
+        '<g class="rise"><g class="sway">%s</g></g>' % feathers,
+        embers,
+        '<g transform="translate(%s 0)"><g class="fade d1">%s</g></g>' % (_num(tx), wordmark(BG.LATIN_D, CREAM, 0, base, k)),
+        '<g class="fade d1"><rect x="%s" y="%s" width="3" height="%s" rx="1.5" fill="%s"/></g>'
+        % (_num(rx), _num(base - cap), _num(cap), AMBER),
+        '<g transform="translate(%s 0)"><g class="fade d2">%s</g></g>' % (_num(px), wordmark(BG.PERSIAN_D, SAND, 0, base, k)),
+        '<g class="fade d3">%s</g>' % _line("tag_en", CREAM, tx, 196, 15.5, ' fill-opacity=".92"'),
+        '<g class="fade d3">%s</g>' % _line("tag_fa", SAND, tx, 236, 19, ' fill-opacity=".85"'),
+        '<g class="fade d4">%s</g>' % "".join(chips),
+        typing,
+        '<g class="fade d5"><g clip-path="url(#bg-type)">%s</g>'
+        '<rect class="cur" x="%s" y="322" width="9" height="20" rx="1.5" fill="%s"/></g>'
+        % (_line("cmd", SAND, tx, 340, 14.5, ' fill-opacity=".9"'), _num(tx + cmd_w + 6), AMBER),
+        '</g>',
+        '<rect x=".5" y=".5" width="%d" height="%d" rx="27.5" fill="none" stroke="%s" stroke-opacity=".14"/>'
+        % (W - 1, H - 1, SAND),
     ]
-    return _svg(1200, 340, "".join(body), "Andarz — اندرز",
+    return _svg(W, H, "".join(body), "Andarz — اندرز",
                 "Andarz: local, bilingual (Persian-English) financial assistant: crypto, forex, US stocks and "
                 "macro data, 85 deterministic tools, local model by default.")
 

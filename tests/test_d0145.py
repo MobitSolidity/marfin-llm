@@ -98,4 +98,25 @@ check_true("both wordmarks are wrapped: outer group positions, inner group fades
 section("5. single source")
 check_true("brand files equal tools/build_brand.py output", BB.main(["--check"]) == 0, "(V)")
 
+section("6. D-0146 banner: outlines only, alive, and calm under reduced motion")
+check_true("banner has no <text>, font-family, <image>, data: or base64 (looks the same everywhere)",
+           not any(x in b for x in ("<text", "font-family", "<image", "data:", "base64")), "(A)")
+check_true("every banner line is a frozen outline from brand_glyphs.BANNER",
+           all(('d="%s"' % v[0]) in b for v in BG.BANNER.values()), "(V)")
+check_true("both taglines present (English and Persian)", "tag_en" in BG.BANNER and "tag_fa" in BG.BANNER, "(V)")
+check_true("embers rise from the feather (Simorgh story): one circle per entry",
+           b.count('class="ember"') == len(BB._EMBERS) >= 8, "(V)")
+_anim = set(re.findall(r"\.([a-z0-9]+)\{[^}]*animation:", b.split("@media")[0]))
+_calm = re.search(r"@media \(prefers-reduced-motion:reduce\)\{([^{]+)\{animation:none\}", b)
+check_true("every animated class stops under prefers-reduced-motion",
+           _calm is not None and _anim <= {c.strip()[1:] for c in _calm.group(1).split(",")}, "(V) %s" % sorted(_anim))
+for _v, _k in re.findall(r'<animate [^>]*values="([^"]+)" keyTimes="([^"]+)"', b):
+    check_true("SMIL typing: values and keyTimes have the same length",
+               len(_v.split(";")) == len(_k.split(";")), "(V)")
+check_true("the feathers in the banner have no tile (they float on the canvas)",
+           '<rect width="64" height="64" rx="15"' not in b, "(V)")
+check_true("the extractor pins JetBrains Mono by sha256",
+           "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda" in read("tools/extract_brand_glyphs.py"),
+           "(V)")
+
 summary()
