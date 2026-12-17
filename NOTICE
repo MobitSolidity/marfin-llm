@@ -19,7 +19,9 @@ from the live registries: LICENSES.md):
   the wordmarks are glyph outlines converted from Sora SemiBold (Copyright 2019
   The Sora Project Authors, https://github.com/sora-xor/sora-font) and Vazirmatn
   Bold (Copyright 2015 The Vazirmatn Project Authors,
-  https://github.com/rastikerdar/vazirmatn), both licensed under the SIL Open
+  https://github.com/rastikerdar/vazirmatn), and the banner command line from
+  JetBrains Mono Medium (Copyright 2020 The JetBrains Mono Project Authors,
+  https://github.com/JetBrains/JetBrainsMono), all licensed under the SIL Open
   Font License, Version 1.1 (https://openfontlicense.org). The font files are
   not distributed in this repository.
 - configs/model-cards/*.json -- model configuration files published by their
