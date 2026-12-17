@@ -50,9 +50,7 @@ def render():
            "to you by this project.",
            "- `assets/brand/logo*.svg`, `assets/brand/banner.svg`, `tools/brand_glyphs.py`: the wordmarks are "
            "glyph outlines from Sora SemiBold (Copyright 2019 The Sora Project Authors) and Vazirmatn Bold "
-           "(Copyright 2015 The Vazirmatn Project Authors), plus JetBrains Mono Medium in the banner "
-           "(Copyright 2020 The JetBrains Mono Project Authors), all SIL Open Font License 1.1 "
-           "(D-0145, D-0146). The "
+           "(Copyright 2015 The Vazirmatn Project Authors), both SIL Open Font License 1.1 (D-0145). The "
            "fonts themselves are not distributed.",
            "- `configs/model-cards/*.json`: configuration files published by the model authors, under "
            "their licences.",
