@@ -181,11 +181,19 @@ def _line(key, colour, x, baseline, cap, extra=""):
 
 #: D-0146 banner geometry (1200 x 380 user units).
 BANNER_W, BANNER_H = 1200, 380
-#: The price series under the text: rises from left to the top-right corner, with
-#: honest wiggles (a straight line reads as a promise).
-_SERIES = ((-10, 362), (100, 356), (200, 362), (300, 352), (400, 358), (500, 350), (600, 356),
-           (700, 344), (800, 346), (890, 326), (970, 326), (1040, 262), (1090, 196), (1140, 138),
-           (1210, 96))
+#: D-0147: a silk ribbon of five wave lines (wind through a feather's barbs) along
+#: the bottom edge replaces the D-0146 rising price line. It stays level, below every
+#: line of text, and its dashes flow slowly to the right.
+#: (y centre, amplitude, phase rad, wavelength, stroke colour index, opacity, width)
+_RIBBON = tuple((361, 11.0 - 0.8 * i, 0.42 * i, 700, i % 2, ("%.2f" % (0.42 - 0.05 * i)).lstrip("0"), 1.3)
+                for i in range(6))
+
+
+def _wave(yc, amp, ph, lam, x0=-20, x1=1220, step=40):
+    pts = [(x, yc + amp * math.sin(ph + 2 * math.pi * x / lam)) for x in range(x0, x1 + 1, step)]
+    return _smooth(pts)
+
+
 #: Embers rising from the feather (Shahnameh: Zal burns the feather to call the Simorgh).
 #: (x, y start, drift x, rise, radius, duration s, delay s, colour index)
 _EMBERS = ((150, 238, -14, 150, 2.2, 6.5, 0.0, 0), (176, 214, 10, 170, 1.6, 7.5, 1.1, 1),
@@ -209,8 +217,10 @@ def banner_svg():
         ".glow{transform-box:view-box;transform-origin:196px 196px;animation:breathe 5s ease-in-out infinite}"
         ".orbit{transform-box:view-box;transform-origin:196px 196px;animation:spin 48s linear infinite}"
         ".orbit2{transform-box:view-box;transform-origin:196px 196px;animation:spin 72s linear infinite reverse}"
-        ".line{stroke-dasharray:1700;animation:draw 3.2s cubic-bezier(.4,0,.2,1) .4s both}"
-        ".area{animation:show 2s ease-out 1.6s both}"
+        ".flow{stroke-dasharray:140 1300;animation:flow 9s linear infinite}"
+        ".flow2{stroke-dasharray:70 1370;animation:flow 13s linear 2s infinite}"
+        ".ribbon{animation:show 2s ease-out .6s both}"
+        ".dots{animation:show 2.4s ease-out .2s both}"
         ".ember{opacity:0;animation:ember var(--t) ease-out var(--d) infinite}"
         ".cur{animation:blink 1.05s steps(1) infinite}"
         "@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}"
@@ -218,12 +228,12 @@ def banner_svg():
         "@keyframes sway{0%%,100%%{transform:rotate(0deg)}50%%{transform:rotate(-2.2deg)}}"
         "@keyframes breathe{0%%,100%%{opacity:.55;transform:scale(1)}50%%{opacity:1;transform:scale(1.08)}}"
         "@keyframes spin{to{transform:rotate(360deg)}}"
-        "@keyframes draw{from{stroke-dashoffset:1700}to{stroke-dashoffset:0}}"
+        "@keyframes flow{from{stroke-dashoffset:1440}to{stroke-dashoffset:0}}"
         "@keyframes show{from{opacity:0}to{opacity:1}}"
         "@keyframes ember{0%%{opacity:0;transform:translate(0,0)}15%%{opacity:.95}"
         "100%%{opacity:0;transform:translate(var(--x),var(--y))}}"
         "@keyframes blink{50%%{opacity:0}}"
-        "@media (prefers-reduced-motion:reduce){.fade,.rise,.sway,.glow,.orbit,.orbit2,.line,.area,.ember,.cur"
+        "@media (prefers-reduced-motion:reduce){.fade,.rise,.sway,.glow,.orbit,.orbit2,.flow,.flow2,.ribbon,.dots,.ember,.cur"
         "{animation:none}.ember{opacity:.6}}"
         "</style>" % (_num(96 + 188 * FEATHER_ROOT[0] / 64.0), _num(100 + 188 * FEATHER_ROOT[1] / 64.0)))
     defs = (
@@ -234,24 +244,27 @@ def banner_svg():
         '<radialGradient id="bg-sky" cx="1060" cy="40" r="620" gradientUnits="userSpaceOnUse">'
         '<stop offset="0" stop-color="%s" stop-opacity=".10"/><stop offset="1" stop-color="%s" stop-opacity="0"/>'
         '</radialGradient>'
-        '<linearGradient id="bg-line" x1="0" y1="0" x2="%d" y2="0" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="%s" stop-opacity="0"/><stop offset=".35" stop-color="%s" stop-opacity=".7"/>'
-        '<stop offset="1" stop-color="%s"/></linearGradient>'
-        '<linearGradient id="bg-area" x1="0" y1="90" x2="0" y2="%d" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="%s" stop-opacity=".22"/><stop offset="1" stop-color="%s" stop-opacity="0"/>'
-        '</linearGradient>'
+        '<linearGradient id="bg-fade" x1="0" y1="0" x2="%d" y2="0" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white"/>'
+        '<stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>'
+        '</linearGradient><mask id="bg-ends"><rect width="%d" height="%d" fill="url(#bg-fade)"/></mask>'
+        '<pattern id="bg-dot" width="22" height="22" patternUnits="userSpaceOnUse">'
+        '<circle cx="11" cy="11" r="1.1" fill="%s"/></pattern>'
+        '<radialGradient id="bg-dotfade" cx="1110" cy="70" r="330" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="white" stop-opacity=".5"/><stop offset="1" stop-color="white" stop-opacity="0"/>'
+        '</radialGradient><mask id="bg-dotmask"><rect width="%d" height="%d" fill="url(#bg-dotfade)"/></mask>'
         '<filter id="bg-blur" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="3"/></filter>'
         '<clipPath id="bg-clip"><rect width="%d" height="%d" rx="28"/></clipPath>'
-        "</defs>" % (AMBER, AMBER, AMBER, SAND, SAND, W, AMBER, AMBER, SAND, H, AMBER, AMBER, W, H))
-    series = _smooth(_SERIES)
-    grid = "".join('<path d="M0 %d H%d" stroke="%s" stroke-opacity=".05"/>' % (y, W, SAND)
-                   for y in (100, 160, 220, 280, 340))
-    candles = []
-    for k, (x, y) in enumerate(_SERIES[1:-1]):
-        up = k % 3 != 1
-        h = 18 + (k * 7) % 16
-        candles.append('<rect x="%s" y="%s" width="10" height="%d" rx="2" fill="%s" fill-opacity="%s"/>'
-                       % (_num(x - 5), _num(y - h / 2.0), h, SAND if up else AMBER, ".07" if up else ".10"))
+        "</defs>" % (AMBER, AMBER, AMBER, SAND, SAND, W, W, H, SAND, W, H, W, H))
+    grid = "".join('<path d="M0 %d H%d" stroke="%s" stroke-opacity=".04"/>' % (y, W, SAND)
+                   for y in (100, 160, 220, 280))
+    ribbon = ['<path d="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="%s"/>'
+              % (_wave(yc, amp, ph, lam), (AMBER, SAND)[c], op, _num(sw))
+              for yc, amp, ph, lam, c, op, sw in _RIBBON]
+    # Glints: a short bright dash travelling along two of the threads.
+    ribbon += ['<path class="%s" d="%s" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round"/>'
+               % (cls, _wave(*_RIBBON[i][:4]), col) for cls, i, col in (("flow", 0, AMBER), ("flow2", 3, SAND))]
+    lead = _wave(*_RIBBON[0][:4])
     embers = "".join(
         '<circle class="ember" cx="%s" cy="%s" r="%s" fill="%s" style="--x:%dpx;--y:-%dpx;--t:%ss;--d:%ss"/>'
         % (_num(x), _num(y), _num(r), pal[c], dx, rise, _num(t), _num(dl))
@@ -291,15 +304,12 @@ def banner_svg():
         '<rect width="%d" height="%d" fill="%s"/>' % (W, H, GREEN),
         '<rect width="%d" height="%d" fill="url(#bg-sky)"/>' % (W, H),
         grid,
-        '<g class="area">%s</g>' % "".join(candles),
-        '<path class="area" d="%s L%d %d L-10 %d Z" fill="url(#bg-area)"/>' % (series, W + 10, H, H),
-        '<path class="line" d="%s" fill="none" stroke="url(#bg-line)" stroke-width="3.5" stroke-linecap="round"/>'
-        % series,
-        '<path id="bg-series" d="%s" fill="none"/>' % series,
-        '<circle r="9" fill="%s" fill-opacity=".55" filter="url(#bg-blur)"><animateMotion dur="9s" begin="3.6s" '
-        'repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#bg-series"/>'
-        '</animateMotion></circle>' % AMBER,
-        '<circle cx="%s" cy="%s" r="5" fill="%s"/>' % (_num(_SERIES[-2][0]), _num(_SERIES[-2][1]), SAND),
+        '<rect class="dots" width="%d" height="%d" fill="url(#bg-dot)" fill-opacity=".5" mask="url(#bg-dotmask)"/>'
+        % (W, H),
+        '<g class="ribbon" mask="url(#bg-ends)">%s</g>' % "".join(ribbon),
+        '<path id="bg-lead" d="%s" fill="none"/>' % lead,
+        '<circle r="7" fill="%s" fill-opacity=".6" filter="url(#bg-blur)"><animateMotion dur="12s" begin="1s" '
+        'repeatCount="indefinite"><mpath href="#bg-lead"/></animateMotion></circle>' % AMBER,
         '<circle class="glow" cx="196" cy="196" r="230" fill="url(#bg-glow)"/>',
         orbit,
         '<g class="rise"><g class="sway">%s</g></g>' % feathers,

@@ -241,7 +241,8 @@
     "D-0143 Andarz rebrand (vector brand set, repo/module/env names and history kept); palette 09251C/A55704/F3D2AF/F8EADC with AA contrast COMPUTED; responsive UI (browser audit 13/1182/222 -> 0/0/0, MEASURED); deterministic about route from live registries; CoinGecko token lookup (search, coin, contract; 7 chains; ambiguous -> ranked candidates; budget before the network); refresh controls; /monitor; /learn and first-run tour; release 0.15.0",
     "D-0144 new Andarz mark: open book of counsel (andarz-nameh) with a calligraphic alef spine and a diamond nuqta, replacing the D-0143 chevron-and-dot that read as generic and close to the Shatel brand; Persian dal redrawn; README banner wordmark position fixed (CSS animation transform overrode the SVG transform, MEASURED); release 0.15.1",
     "D-0145 Simorgh-feather mark (three feathers from one root; Shahnameh: Zal burns the feather for counsel) and font-outline wordmarks (Sora SemiBold + Vazirmatn Bold, OFL-1.1), superseding the unmerged D-0144 book; banner fix kept; release 0.15.1",
-    "D-0146 new animated README banner: tile-less Simorgh feathers with breathing glow, orbit rings, rising embers, bilingual outline text, self-typing command, price curve that breaks out after the text; JetBrains Mono (OFL-1.1) for the command; release 0.15.1"
+    "D-0146 new animated README banner: tile-less Simorgh feathers with breathing glow, orbit rings, rising embers, bilingual outline text, self-typing command, price curve that breaks out after the text; JetBrains Mono (OFL-1.1) for the command; release 0.15.1",
+    "D-0147 banner: the rising price line replaced by a level, twisting silk ribbon along the bottom edge with travelling glints; faint dot grid top-right"
   ],
   "open_questions": [
     "Q8 [NOW LIVE - the gate condition is MEASURED]: decode speed came out at 4.12 tok/s median (4.47 on the probe) against the approved minimum of 8, so the 'if measured decode < 9 tok/s' condition is satisfied. Prefer (a) fallback to a 1.7B model, (b) accept the slower speed and lean on RAG, or (c) re-quantize lower? NOTE: 62.5% of generated tokens were wasted on truncated reasoning, so part of the felt slowness was my configuration, not the hardware. A corrected re-run should precede this choice. UPDATE 2026-08-21: the CAUSE of that waste is fixed (D-0057, budget 768 -> 2048) but the re-run has NOT been launched, so the decode figure standing against this gate is still the contaminated one.",
@@ -3408,5 +3409,10 @@
     "banner": "assets/brand/banner.svg 1200x380, palette only, outlines only, CSS + one SMIL clip, reduced-motion safe",
     "fonts": "Sora, Vazirmatn, JetBrains Mono Medium (OFL-1.1, pinned commit + sha256)",
     "tests": "tests/test_d0145.py section 6 (67 total)"
+  },
+  "D-0147_banner_ribbon_2026_12_17": {
+    "owner_request_2026_12_17": "replace the line running from left to top-right in the banner",
+    "change": "six phase-shifted wave threads (y 352-372) under all text, faded ends, two glints + travelling light; no price curve",
+    "tests": "tests/test_d0145.py section 7 (70 total)"
   }
 }
