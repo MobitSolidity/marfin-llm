@@ -49,9 +49,7 @@ class ProviderError(Exception):
     """A provider could not be used. Never carries a credential."""
 
 
-# ---------------------------------------------------------------------------
 # The registry
-# ---------------------------------------------------------------------------
 # `wire` is the request/response dialect, NOT the company. Most providers speak
 # the OpenAI chat-completions dialect, so one implementation serves them all;
 # Anthropic and Google speak their own.
@@ -231,9 +229,7 @@ PROVIDERS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# ---------------------------------------------------------------------------
 # User-defined providers (D-0142)
-# ---------------------------------------------------------------------------
 # The owner asked (2026-10-28) to ADD providers and set a custom base URL from
 # the UI. They are registered here, beside PROVIDERS and never inside it, so the
 # built-in registry stays a reviewed constant and every census over it (14
@@ -364,9 +360,7 @@ def get_provider(name: str) -> Dict[str, Any]:
     return dict(spec)
 
 
-# ---------------------------------------------------------------------------
 # Credentials
-# ---------------------------------------------------------------------------
 # Deliberately the same shape as src/market/alpha_vantage.py:get_api_key -- read
 # from the environment, never from a file in the repository, and refuse a
 # malformed value rather than transmit it.

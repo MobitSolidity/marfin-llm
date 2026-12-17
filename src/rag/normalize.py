@@ -151,12 +151,10 @@ def index_terms(text: str) -> List[str]:
     return base + compound_variants(base)
 
 
-# ---------------------------------------------------------------------------
 # Non-quantity masking, shared by the indexer, the graders AND the citation
 # verifier (D-0092).
 #
 # WHY THIS LIVES HERE AND NOT IN scripts/phase4_lib.py
-# ----------------------------------------------------
 # phase4_lib already had mask_years, and src/rag/citations.py needed it. But
 # phase4_lib imports FROM rag.ingest, so citations.py cannot import phase4_lib
 # without a cycle. Duplicating the regex was the other option and is the exact
@@ -167,7 +165,6 @@ def index_terms(text: str) -> List[str]:
 # phase4_lib.mask_years now delegates here.
 #
 # THE DEFECT THIS FIXES, MEASURED 2026-09-05 on the user's real 52-case run
-# -------------------------------------------------------------------------
 # 8 of 12 graded RAG claims were checked against a number that is not a
 # financial magnitude at all:
 #
@@ -190,7 +187,6 @@ def index_terms(text: str) -> List[str]:
 #      survived masking even where masking DID run -- R43 recurring for the
 #      fourth time: a regex written against text the fixture author typed
 #      rather than text the model emits.
-# ---------------------------------------------------------------------------
 
 # Digits in every script this project reads: ASCII, Arabic-Indic (U+0660) and
 # Extended/Persian (U+06F0). Written as an explicit class rather than \d
@@ -297,7 +293,6 @@ _YEAR_ANY_SCRIPT_RE = re.compile(
        "23": _dig(2, 3), "4": _dig(4), "89": _dig(8, 9), "01": _dig(0, 1)})
 
 
-# ---------------------------------------------------------------------------
 # D-0099: three MORE kinds of non-quantity, MEASURED in the 2026-09-19 run.
 #
 # The combined RAG run scored citation_correctness 40.0 / unsupported_claim

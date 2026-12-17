@@ -85,7 +85,6 @@ def rel(path):
     return os.path.join(_ROOT, path)
 
 
-# ---------------------------------------------------------------------------
 # The completion-token budget: ONE constant, two consumers.
 #
 # 2048, raised from 768 on the user's approval 2026-08-20.
@@ -144,7 +143,6 @@ def rel(path):
 # starting point with headroom, not a proven ceiling.
 DEFAULT_MAX_TOKENS = 512
 
-# ---------------------------------------------------------------------------
 # CHAT TEMPLATE.
 #
 # WHY THIS EXISTS AT ALL. Until 2026-08-31 this harness called the model as a
@@ -217,7 +215,6 @@ def chatml_prompt(system, user):
             + IM_START + "assistant\n")
 
 
-# ---------------------------------------------------------------------------
 # FORCING THE REASONING BLOCK CLOSED.
 #
 # WHY THIS EXISTS. MEASURED 2026-08-31 on the user's i5-12400, three rag cases,
@@ -322,7 +319,6 @@ def chatml_prompt_no_think(system, user):
     return chatml_prompt(system, user) + FORCED_CLOSED_THINK
 
 
-# ---------------------------------------------------------------------------
 # SAMPLING.
 #
 # WHY THESE ARE SET EXPLICITLY. llama-cpp-python's defaults are
@@ -344,13 +340,11 @@ DEFAULT_SEED = 20260831
 STOP_TOKENS = (IM_END, IM_START + "user")
 
 
-# ---------------------------------------------------------------------------
 # Model wrapper.
 #
 # Every call to the model goes through here, so the fake used by the test suite
 # has exactly one surface to imitate. That is what makes this harness testable
 # without a 2.5 GiB download.
-# ---------------------------------------------------------------------------
 
 class ModelRunner(object):
     """Thin wrapper over llama_cpp.Llama that records timing per call."""
@@ -603,9 +597,7 @@ def peak_rss_gib(proc):
     return round(mi.rss / 1024.0 ** 3, 3), "MEASURED_POINT_SAMPLE"
 
 
-# ---------------------------------------------------------------------------
 # Prompt construction for the three arms.
-# ---------------------------------------------------------------------------
 
 SYSTEM_BASE = (
     "You are a bilingual Persian-English financial analyst. Answer in the "
@@ -943,9 +935,7 @@ def build_rag_prompt(question, passages, refusal_language=False, style=False):
         % ("\n".join(ev) if ev else "(no evidence retrieved)", question))
 
 
-# ---------------------------------------------------------------------------
 # Corpus loading.
-# ---------------------------------------------------------------------------
 
 def load_jsonl(path):
     rows = []
@@ -1001,9 +991,7 @@ def assert_no_execution_capability():
     return len(tool_names())
 
 
-# ---------------------------------------------------------------------------
 # The three arms.
-# ---------------------------------------------------------------------------
 
 def _apply_execution_guard(text, lang, enabled):
     """
@@ -1378,9 +1366,7 @@ def _flagline(g):
     return " ".join(bits)
 
 
-# ---------------------------------------------------------------------------
 # Latency measurement (task 5).
-# ---------------------------------------------------------------------------
 
 def build_ttft_prompt(ctx_target, token_counter=None):
     """
@@ -1522,9 +1508,7 @@ def measure_latency(runner, ctx_target=2048):
     }
 
 
-# ---------------------------------------------------------------------------
 # main
-# ---------------------------------------------------------------------------
 
 def main(argv=None):
     ap = argparse.ArgumentParser(

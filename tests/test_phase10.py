@@ -384,7 +384,7 @@ for bad in ("0.10", "v0.10.0", "0.10.0-rc1", "", None):
     check_raises("parse_version refuses %r" % (bad,), lambda b=bad: REL.parse_version(b), REL.ReleaseError)
 check_true("0.10.0 sorts after 0.9.9 (numeric, not string)",
            REL.parse_version("0.10.0") > REL.parse_version("0.9.9"), "(V)")
-check_true("VERSION file is 0.15.1 (D-0144: new Andarz mark and banner fix; brand assets only, a PATCH)", REL.read_version() == "0.15.1", "(V)")
+check_true("VERSION file is 0.16.0 (D-0148: network doctor and resumable verified model download, a MINOR)", REL.read_version() == "0.16.0", "(V)")
 
 R = os.path.join(TMP, "repo")
 for rel in REL.PINNED_FILES:
@@ -568,6 +568,11 @@ check_true("0.15.1 re-pins the new brand mark, favicon and logos (D-0144/D-0145)
            and {k for k in _m151.get("files", {}) if _m151["files"][k] != _m150.get("files", {}).get(k)}
            <= {"VERSION", "NOTICE", "assets/brand/mark.svg", "assets/brand/favicon.svg", "assets/brand/logo.svg",
                "assets/brand/logo-dark.svg"}, "(V)")
+_m160 = {r["version"]: r for r in _chain}.get("0.16.0", {})
+check_true("0.16.0 keeps the model, inference settings and prompt options of 0.15.1 (D-0148 adds tools, not behaviour)",
+           bool(_m160) and _m160.get("model_sha256") == _m151.get("model_sha256")
+           and _m160.get("inference") == _m151.get("inference")
+           and _m160.get("prompt_options") == _m151.get("prompt_options"), "(V)")
 check_true("release history is 0.10.0, 0.10.1, 0.10.2, ... with no gaps or reuse",
            [r["version"] for r in _chain][:3] == ["0.10.0", "0.10.1", "0.10.2"]
            and len({r["version"] for r in _chain}) == len(_chain), "(V)")

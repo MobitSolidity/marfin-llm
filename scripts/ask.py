@@ -117,7 +117,6 @@ WARN_TOOL_NOT_RESTATED = {
 }
 
 
-# ---------------------------------------------------------------------------
 # D-0143: the self-introduction, decided WITHOUT the model.
 #
 # MEASURED on the owner's machine: asked to introduce itself, the plain route
@@ -129,7 +128,6 @@ WARN_TOOL_NOT_RESTATED = {
 # catalogue's categories, the DataHub source list, the provider registry and
 # the execution mode. A page, tool or source added later appears here with no
 # edit, and nothing here is a number typed by hand.
-# ---------------------------------------------------------------------------
 _ABOUT_EN = re.compile(
     r"^(?:please |hi |hello |hey )*(?:introduce yourself|who are you|what are you|what can you do|what do you do|"
     r"what can i do here|tell me about yourself|about you|what is andarz|who is andarz|help)\b")
@@ -162,9 +160,7 @@ def is_about(question):
     return bool(_ABOUT_EN.search(t) or _ABOUT_FA.search(t))
 
 
-# ---------------------------------------------------------------------------
 # D-0143: crypto token lookup, decided WITHOUT the model (CoinGecko data only).
-# ---------------------------------------------------------------------------
 _CRYPTO_KW = re.compile(r"(?:\b(?:crypto|cryptocurrency|token|coin)\b|\u0631\u0645\u0632\s?\u0627\u0631\u0632|"
                         r"\u062a\u0648\u06a9\u0646|\u0627\u0631\u0632 \u062f\u06cc\u062c\u06cc\u062a\u0627\u0644)")
 _CRYPTO_STOP = set("what whats is are the price prices of for a an me show find look up lookup about info information "
@@ -645,7 +641,6 @@ def render(out):
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------------------------
 # D-0136: right-to-left display.
 #
 # MEASURED by the owner 2026-10-23: in PowerShell the Persian reply is shown
@@ -659,7 +654,6 @@ def render(out):
 #
 # Every piece of text is html.escape()d: the reply and the evidence are
 # UNTRUSTED (SS.10), and a reply containing "<script>" must display as text.
-# ---------------------------------------------------------------------------
 DEFAULT_HTML = os.path.join(os.path.expanduser("~"), ".marfin", "ask_answer.html")
 
 _HTML_HEAD = """<!DOCTYPE html>

@@ -88,9 +88,7 @@ def file_sha256(path) -> str:
     return h.hexdigest()
 
 
-# ---------------------------------------------------------------------------
 # 1. Source refresh (SS.24: "Source refresh")
-# ---------------------------------------------------------------------------
 
 def check_sources(sources: Mapping[str, Any], policy, now=None,
                   probe: Optional[Callable[[Any], Mapping[str, Any]]] = None) -> List[Finding]:
@@ -148,9 +146,7 @@ def check_sources(sources: Mapping[str, Any], policy, now=None,
     return out
 
 
-# ---------------------------------------------------------------------------
 # 2. Index update (SS.24: "Index update")
-# ---------------------------------------------------------------------------
 
 def corpus_manifest(corpus_path) -> Dict[str, Any]:
     rows = []
@@ -197,9 +193,7 @@ def check_index(corpus_path, manifest_path, policy, now=None) -> List[Finding]:
     return out
 
 
-# ---------------------------------------------------------------------------
 # 3. Stale-data alerts (SS.24: "Stale-data alerts")
-# ---------------------------------------------------------------------------
 
 def check_quotes(quotes: Iterable[Any], max_age_s: float, now=None) -> List[Finding]:
     """
@@ -232,9 +226,7 @@ def check_quotes(quotes: Iterable[Any], max_age_s: float, now=None) -> List[Find
     return out
 
 
-# ---------------------------------------------------------------------------
 # 4. Dependency monitoring (SS.24: "Dependency monitoring")
-# ---------------------------------------------------------------------------
 
 def parse_requirements(path) -> Dict[str, str]:
     out = {}
@@ -297,9 +289,7 @@ def check_dependencies(requirements_path, lock_path, policy, now=None,
     return out
 
 
-# ---------------------------------------------------------------------------
 # 5. License monitoring (SS.24: "License monitoring")
-# ---------------------------------------------------------------------------
 
 def check_licenses(licenses_path, render: Callable[[], str], legal_docs: Mapping[str, str],
                    policy, now=None) -> List[Finding]:
@@ -340,9 +330,7 @@ def check_licenses(licenses_path, render: Callable[[], str], legal_docs: Mapping
     return out
 
 
-# ---------------------------------------------------------------------------
 # 6. Benchmark refresh (SS.24: "Benchmark refresh")
-# ---------------------------------------------------------------------------
 
 def check_benchmark(verdict_path, baseline_path, policy, now=None) -> List[Finding]:
     """
@@ -393,9 +381,7 @@ def baseline_from_verdict(verdict_path, measured_on, direction_of: Mapping[str, 
                         for r in v["results"]}}
 
 
-# ---------------------------------------------------------------------------
 # 7. Broker reconciliation schedule (SS.24)
-# ---------------------------------------------------------------------------
 
 def check_reconciliation(audit_records: List[Mapping[str, Any]], policy, now=None) -> List[Finding]:
     """
@@ -434,9 +420,7 @@ def check_reconciliation(audit_records: List[Mapping[str, Any]], policy, now=Non
     return out
 
 
-# ---------------------------------------------------------------------------
 # 8. Risk-policy review (SS.24)
-# ---------------------------------------------------------------------------
 
 def check_risk_policy(policy_path, maint_policy, now=None,
                       limits_factory: Optional[Callable[..., Any]] = None) -> List[Finding]:
@@ -472,9 +456,7 @@ def check_risk_policy(policy_path, maint_policy, now=None,
     return out
 
 
-# ---------------------------------------------------------------------------
 # Aggregate
-# ---------------------------------------------------------------------------
 
 def summarize(findings: List[Finding]) -> Dict[str, Any]:
     n = {s: sum(1 for f in findings if f["severity"] == s) for s in SEVERITIES}

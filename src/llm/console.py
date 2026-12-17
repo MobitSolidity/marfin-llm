@@ -54,9 +54,7 @@ from .providers import (PROVIDERS, ProviderError, credential_status,
 from . import panel as _panel
 
 
-# ---------------------------------------------------------------------------
 # State
-# ---------------------------------------------------------------------------
 class State(object):
     """
     What the console remembers between commands.
@@ -89,9 +87,7 @@ class State(object):
                      self.no_colour, self.allow_paid)
 
 
-# ---------------------------------------------------------------------------
 # The menu
-# ---------------------------------------------------------------------------
 # Every entry is (key, aliases, title). `key` is what the menu prints; aliases
 # let the user type a word instead of a digit, because remembering that "4" is
 # guardrails is a worse interface than typing "guardrails".
@@ -169,9 +165,7 @@ def safe_base_url(name: str) -> Tuple[Optional[str], Optional[str]]:
         return None, reason or "no endpoint configured"
 
 
-# ---------------------------------------------------------------------------
 # Views. Each returns a list of lines; none of them touch the network.
-# ---------------------------------------------------------------------------
 def menu_text(state: State) -> List[str]:
     st = state.style()
     w = state.width
@@ -562,9 +556,7 @@ def json_text(state: State) -> List[str]:
     return ["", _json.dumps(payload, indent=2, ensure_ascii=False), ""]
 
 
-# ---------------------------------------------------------------------------
 # The dispatcher -- pure with respect to the terminal
-# ---------------------------------------------------------------------------
 def dispatch(raw: str, state: State) -> Tuple[str, State, bool]:
     """
     Run one command.
@@ -631,9 +623,7 @@ def _finish(lines: List[str], state: State, quit_flag: bool
     return redact("\n".join(lines)), state, quit_flag
 
 
-# ---------------------------------------------------------------------------
 # The loop -- the only part that touches stdin
-# ---------------------------------------------------------------------------
 PROMPT = "andarz> "
 
 

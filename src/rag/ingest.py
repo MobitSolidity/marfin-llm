@@ -30,9 +30,7 @@ import re
 from rag.documents import Document, Fact, Passage, Provenance, detect_language
 from rag.sources import Source, check_access, get_source
 
-# ---------------------------------------------------------------------------
 # Scale and currency detection, bilingual.
-# ---------------------------------------------------------------------------
 
 SCALE_WORDS: Dict[str, float] = {
     "thousand": 1e3, "thousands": 1e3,
@@ -324,15 +322,11 @@ def unresolved_scale_passages(passages: Iterable[Passage]) -> List[Passage]:
             if contains_number(p.text) and not p.units_note]
 
 
-# ---------------------------------------------------------------------------
 # EDGAR XBRL ingestion -> Facts (the "separate documents from time series" half)
-# ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
 # Source-gated entry points.
 #
 # WHY INGESTION GOES THROUGH THE REGISTRY
-# ---------------------------------------
 # `sources.py` declared the access terms, but declaring them changes nothing on
 # its own -- the acceptance criterion is "restricted data handled correctly",
 # and until this point NOTHING called check_access(). A descoped source was
@@ -347,7 +341,6 @@ def unresolved_scale_passages(passages: Iterable[Passage]) -> List[Passage]:
 #
 # So: trust level and licence are READ FROM the registry, never passed in, and
 # every gated entry point calls check_access() first.
-# ---------------------------------------------------------------------------
 
 
 def provenance_for(source_key: str, user_agent: Optional[str] = None,

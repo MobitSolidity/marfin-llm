@@ -48,9 +48,7 @@ Stdlib only.
 from types import MappingProxyType
 from typing import Iterable, List, Mapping, Optional, Tuple
 
-# ---------------------------------------------------------------------------
 # The review, as data.
-# ---------------------------------------------------------------------------
 
 TERMS_URL = "https://www.tradingview.com/policies/"
 TERMS_REVIEWED_ON = "2026-08-12"
@@ -141,9 +139,7 @@ def assert_display_only_use(purpose: str, detail: str = "") -> None:
            TERMS_REVIEW_RECORD))
 
 
-# ---------------------------------------------------------------------------
 # Mechanism inventory -- what exists, and what it is good for.
-# ---------------------------------------------------------------------------
 
 class Mechanism(object):
     """

@@ -35,11 +35,9 @@ import datetime
 import hashlib
 import re
 
-# ---------------------------------------------------------------------------
 # Trust levels (SS.5.2 "source authority").
 # Ordered: a conflict between two sources is resolved toward higher authority,
 # and the resolution is always reported, never silent.
-# ---------------------------------------------------------------------------
 
 TRUST_LEVELS = {
     "VERIFIED_PRIMARY": 100,   # audited filing / regulator / official issuer

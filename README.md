@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/banner.svg" alt="Andarz (اندرز) — local, bilingual, evidence-first financial assistant" width="100%">
+  <img src="assets/brand/banner.svg" alt="Andarz (اندرز): a local, bilingual, evidence-first financial assistant" width="100%">
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ evidence is missing, the assistant says so instead of inventing a number.
 
 | Area | What you get | Source (terms checked) |
 |---|---|---|
-| **Crypto** | Prices, market cap, volume, 24 h / 7 d change, 365-day daily chart, global market totals; **token lookup** by name, symbol or contract address (Ethereum, BNB Smart Chain, Polygon, Base, Arbitrum, Solana, Tron) — ambiguous names list ranked candidates, nothing is picked silently | CoinGecko — *Powered by CoinGecko* (keyless, about 5 calls/min, enforced before the network; or a free Demo key) |
+| **Crypto** | Prices, market cap, volume, 24 h / 7 d change, 365-day daily chart, global market totals; **token lookup** by name, symbol or contract address (Ethereum, BNB Smart Chain, Polygon, Base, Arbitrum, Solana, Tron); ambiguous names list ranked candidates, nothing is picked silently | CoinGecko, *Powered by CoinGecko* (keyless, about 5 calls/min, enforced before the network; or a free Demo key) |
 | **Forex** | 9 major pairs (daily OHLC), plus 29 ECB reference rates with a converter | Alpha Vantage (free key) · ECB |
 | **US stocks** | Symbol search, end-of-day quote, annual fundamentals from 10-K filings (revenue, net income, EPS, assets…) | Alpha Vantage · SEC EDGAR |
 | **Rates & macro** | 49 central-bank policy rates; US Treasuries, oil, gas, the dollar index, CPI, unemployment; 10 World Bank indicators | BIS · FRED · World Bank |
@@ -241,6 +241,13 @@ python scripts\ui.py                                            # همه چیز 
 
 رابط در نشانی `http://127.0.0.1:8765/` باز می‌شود و فقط روی همین کامپیوتر در دسترس است. راهنمای کامل فارسی:
 [`docs/guides/ui-fa.md`](docs/guides/ui-fa.md).
+
+### شبکهٔ ناپایدار، دانلود مدل و نصب آفلاین
+
+اگر دانلود مدل یا نصب بسته‌ها قطع می‌شود، اول `python scripts\doctor.py` را اجرا کنید (بدون شبکه)،
+بعد فقط سرویسِ مشکل‌دار را بیازمایید (`--probe model`). مدل را با
+`python scripts\fetch_model.py --dest C:\models` بگیرید: قابل ادامه است و فقط با هش درست نصب می‌شود.
+راهنمای کامل: [`docs/guides/network-offline-fa.md`](docs/guides/network-offline-fa.md).
 
 ### ارائه‌دهنده‌های API: آنلاین یا آفلاین
 

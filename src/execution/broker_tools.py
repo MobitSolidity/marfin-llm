@@ -96,9 +96,7 @@ class BrokerToolError(RuntimeError):
     """
 
 
-# ---------------------------------------------------------------------------
 # Vocabularies, quoted from the spec rather than invented.
-# ---------------------------------------------------------------------------
 
 #: SS.8.4/8.6 spell the environment `paper|live` in lower case, while
 #: execution.brokers.ENVIRONMENTS uses PAPER/LIVE. Both spellings are accepted on
@@ -233,9 +231,7 @@ def unmet_controls() -> Tuple[str, ...]:
     return tuple(n for n, (ok, _) in MANDATORY_CONTROLS.items() if not ok)
 
 
-# ---------------------------------------------------------------------------
 # Argument validation. Shared by every tool below, tested on its own.
-# ---------------------------------------------------------------------------
 
 def _normalise_environment(environment: Any) -> str:
     """PAPER or LIVE, or a refusal. There is no default."""
@@ -320,9 +316,7 @@ def _iso_utc(when: Optional[datetime.datetime] = None) -> str:
     return when.astimezone(datetime.timezone.utc).isoformat()
 
 
-# ---------------------------------------------------------------------------
 # SS.8.4 -- broker read-only tools.
-# ---------------------------------------------------------------------------
 
 def _read_tool(name: str, account_id: Any, environment: Any,
                extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -428,9 +422,7 @@ def broker_executions(account_id: Any, environment: Any,
                       extra=parsed)
 
 
-# ---------------------------------------------------------------------------
 # SS.8.5 -- risk tools.
-# ---------------------------------------------------------------------------
 
 def position_size(account_equity: Any, risk_budget: Any, entry: Any, stop: Any,
                   fees: Any = 0.0, slippage: Any = 0.0,
@@ -853,9 +845,7 @@ def pre_trade_risk_check(account_id: Any, environment: Any,
     }
 
 
-# ---------------------------------------------------------------------------
 # SS.8.6 -- broker write tools. One preview, and five refusals.
-# ---------------------------------------------------------------------------
 
 def _validate_order_fields(instrument_id: Any, side: Any, quantity: Any,
                            order_type: Any, limit_price: Any, stop_price: Any,
@@ -1210,9 +1200,7 @@ def flatten_position(account_id: Any = None, environment: Any = None,
         "well as at the webhook and screenshot boundaries.")
 
 
-# ---------------------------------------------------------------------------
 # Manifest
-# ---------------------------------------------------------------------------
 
 def manifest() -> Dict[str, Any]:
     """

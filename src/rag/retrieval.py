@@ -83,9 +83,7 @@ class RetrievalResult(object):
                 "filters": self.filters, "scores": self.scores}
 
 
-# ---------------------------------------------------------------------------
 # Lexical index over passages.
-# ---------------------------------------------------------------------------
 
 class PassageIndex(object):
     """
@@ -222,9 +220,7 @@ class PassageIndex(object):
                                query=query, filters=filters, mode="lexical")
 
 
-# ---------------------------------------------------------------------------
 # Structured index over facts.
-# ---------------------------------------------------------------------------
 
 class FactStore(object):
     """
@@ -320,9 +316,7 @@ class FactStore(object):
                                mode="structured")
 
 
-# ---------------------------------------------------------------------------
 # Hybrid entry point.
-# ---------------------------------------------------------------------------
 
 class HybridRetriever(object):
     """Runs both modes and reports which one produced what."""

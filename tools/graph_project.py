@@ -80,9 +80,7 @@ INFERRED = "INFERRED"      # resolved through one assumption, stated below
 AMBIGUOUS = "AMBIGUOUS"    # several candidates; needs human review
 
 
-# ---------------------------------------------------------------------------
 # detect
-# ---------------------------------------------------------------------------
 def detect(root=ROOT, dirs=("src", "scripts", "tools", "tests")):
     """Every .py file worth analysing, as (module_name, abs_path)."""
     found = []
@@ -114,9 +112,7 @@ def _module_name(rel):
     return ".".join(p for p in parts if p)
 
 
-# ---------------------------------------------------------------------------
 # extract
-# ---------------------------------------------------------------------------
 def _resolve_sibling(target, mod, ours_mods):
     """
     Resolve a BARE import name against the importer's own package.
@@ -298,9 +294,7 @@ def _callee_name(func):
     return None
 
 
-# ---------------------------------------------------------------------------
 # build
-# ---------------------------------------------------------------------------
 def build(graph):
     """Adjacency over MODULES only, restricted to our own modules."""
     ours = {n["id"] for n in graph["nodes"] if n["kind"] == "module"}
@@ -316,9 +310,7 @@ def build(graph):
     return {"ours": ours, "out": out, "in": inn}
 
 
-# ---------------------------------------------------------------------------
 # cluster
-# ---------------------------------------------------------------------------
 def cluster(graph):
     """Group modules by their top-level package. Cheap and honest."""
     groups = defaultdict(list)
@@ -329,9 +321,7 @@ def cluster(graph):
     return {k: sorted(v) for k, v in sorted(groups.items())}
 
 
-# ---------------------------------------------------------------------------
 # analyze
-# ---------------------------------------------------------------------------
 def find_cycles(adj):
     """
     Import cycles among our own modules.
@@ -384,9 +374,7 @@ def analyze(graph, adj):
     }
 
 
-# ---------------------------------------------------------------------------
 # report
-# ---------------------------------------------------------------------------
 def report(graph, adj, clusters, stats):
     L = []
     A = L.append

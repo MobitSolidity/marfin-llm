@@ -80,9 +80,7 @@ def _wilder_smooth(values: Sequence[float], period: int) -> List[float]:
     return out
 
 
-# --------------------------------------------------------------------------
 # Moving averages
-# --------------------------------------------------------------------------
 
 def _sma_series(prices: Sequence[float], period: int) -> List[float]:
     return [sum(prices[i - period + 1:i + 1]) / period
@@ -145,9 +143,7 @@ def wma(prices: Sequence[float], period: int) -> CalcResult:
                       {"period": period, "n_points": len(prices)}, "price")
 
 
-# --------------------------------------------------------------------------
 # Momentum
-# --------------------------------------------------------------------------
 
 def _rsi_series(prices: Sequence[float], period: int) -> List[float]:
     gains, losses = [], []
@@ -280,9 +276,7 @@ def stochastic_oscillator(highs: Sequence[float], lows: Sequence[float],
                        "n_points": len(closes)}, "index 0-100")
 
 
-# --------------------------------------------------------------------------
 # Volatility and range
-# --------------------------------------------------------------------------
 
 def _validate_ohlc(highs, lows, closes):
     for i, (h, l, c) in enumerate(zip(highs, lows, closes)):
@@ -453,9 +447,7 @@ def donchian_channels(highs: Sequence[float], lows: Sequence[float],
                       {"period": period, "n_bars": len(highs)}, "price")
 
 
-# --------------------------------------------------------------------------
 # Volume
-# --------------------------------------------------------------------------
 
 def vwap(highs: Sequence[float], lows: Sequence[float],
          closes: Sequence[float], volumes: Sequence[float]) -> CalcResult:

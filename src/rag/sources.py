@@ -277,9 +277,7 @@ _register(Source(
 ))
 
 
-# ---------------------------------------------------------------------------
 # PERMITTED_RESEARCH and PERMITTED_NEWS (R20)
-# ---------------------------------------------------------------------------
 # SS.5.2 requires "Permitted research" and "Permitted financial news". Before
 # this block both tiers were EMPTY -- that gap was R20.
 #
@@ -598,9 +596,7 @@ _register(Source(
 # mistake the GDELT entry above exists to document. Probe first, then register.
 
 
-# ---------------------------------------------------------------------------
 # "AI web search" as a news/social route: REFUSED, and why (R45)
-# ---------------------------------------------------------------------------
 # The question asked was whether the web-search capability of AI services could
 # replace APIs for reading news and social media. It cannot, and the reason is
 # worth encoding rather than leaving in prose, because the idea is intuitive
@@ -669,9 +665,7 @@ _register(Source(
 ))
 
 
-# ---------------------------------------------------------------------------
 # Mandatory attribution notices
-# ---------------------------------------------------------------------------
 # Some licences do not merely permit use, they REQUIRE a specific sentence to
 # be displayed. That obligation is unconditional and cannot be discharged by
 # recording it in a `licence` field or quoting it in a legal document -- the

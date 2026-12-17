@@ -142,9 +142,7 @@ class AlphaVantageError(MarketDataError):
     """
 
 
-# ---------------------------------------------------------------------------
 # Request budget. MEASURED at 25/day; enforced, not documented.
-# ---------------------------------------------------------------------------
 
 class RequestBudget(object):
     """
@@ -222,9 +220,7 @@ class RequestBudget(object):
 BUDGET = RequestBudget()
 
 
-# ---------------------------------------------------------------------------
 # Credentials
-# ---------------------------------------------------------------------------
 
 def get_api_key(explicit: Optional[str] = None) -> str:
     """
@@ -265,9 +261,7 @@ def redact(text: str, key: str) -> str:
     return str(text).replace(key, "[REDACTED-API-KEY]")
 
 
-# ---------------------------------------------------------------------------
 # Response validation. The whole point of this module.
-# ---------------------------------------------------------------------------
 
 def assert_usable_response(payload: Any, series_key: str,
                            context: str = "") -> Mapping[str, Any]:
@@ -367,9 +361,7 @@ def _session_close_utc(date_str: str) -> Tuple[datetime.datetime, str]:
     return stamp, assumption
 
 
-# ---------------------------------------------------------------------------
 # Fetch
-# ---------------------------------------------------------------------------
 
 def build_url(symbol: str, function: str = "TIME_SERIES_DAILY",
               outputsize: str = "compact", api_key: str = "") -> str:

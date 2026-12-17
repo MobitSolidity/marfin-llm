@@ -42,9 +42,7 @@ class CalcResult:
         return "%s = %s %s  [%s]" % (self.name, vs, self.units, self.label)
 
 
-# --------------------------------------------------------------------------
 # validation helpers
-# --------------------------------------------------------------------------
 
 def _check_series(xs: Sequence[float], name: str, minlen: int = 2):
     if xs is None:
@@ -87,9 +85,7 @@ def stdev(xs: Sequence[float], sample: bool = True) -> float:
     return math.sqrt(sum((x - m) ** 2 for x in xs) / denom)
 
 
-# --------------------------------------------------------------------------
 # returns
-# --------------------------------------------------------------------------
 
 def simple_return(start: float, end: float) -> CalcResult:
     if start == 0:
@@ -215,9 +211,7 @@ def annualized_volatility(returns: Sequence[float], freq="daily",
                             "volatility clustering.")
 
 
-# --------------------------------------------------------------------------
 # risk-adjusted performance
-# --------------------------------------------------------------------------
 
 def sharpe_ratio(returns: Sequence[float], risk_free_rate: float = 0.0,
                  freq="daily", sample: bool = True) -> CalcResult:
@@ -301,9 +295,7 @@ def calmar_ratio(returns: Sequence[float], equity: Sequence[float],
                       {"annualized_return": ann, "max_drawdown": mdd}, "ratio")
 
 
-# --------------------------------------------------------------------------
 # relative / market risk
-# --------------------------------------------------------------------------
 
 def covariance(a: Sequence[float], b: Sequence[float],
                sample: bool = True) -> CalcResult:
@@ -382,9 +374,7 @@ def information_ratio(asset: Sequence[float], benchmark: Sequence[float],
                        "tracking_error": te}, "ratio")
 
 
-# --------------------------------------------------------------------------
 # tail risk
-# --------------------------------------------------------------------------
 
 def value_at_risk(returns: Sequence[float], confidence: float = 0.95) -> CalcResult:
     """
@@ -423,9 +413,7 @@ def conditional_value_at_risk(returns: Sequence[float],
                       notes="also called Expected Shortfall. Always <= VaR.")
 
 
-# --------------------------------------------------------------------------
 # position sizing and portfolio structure
-# --------------------------------------------------------------------------
 
 def position_size(account_equity: float, risk_pct: float,
                   entry: float, stop: float) -> CalcResult:

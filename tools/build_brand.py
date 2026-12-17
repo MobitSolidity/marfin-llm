@@ -38,9 +38,7 @@ SAND = "#F3D2AF"      # sand
 CREAM = "#F8EADC"     # cream
 PALETTE = (GREEN, AMBER, SAND, CREAM)
 
-# ---------------------------------------------------------------------------
 # geometry
-# ---------------------------------------------------------------------------
 import math                                                       # noqa: E402
 
 import brand_glyphs as BG                                         # noqa: E402
@@ -156,7 +154,7 @@ def logo_svg(name):
             '<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (
                 round(rx, 2), base - 100 * k, L["rule_w"], 100 * k, rule),
             wordmark(BG.PERSIAN_D, per, round(px, 2), base, k)]
-    return _svg(round(W), L["h"], "".join(body), "Andarz — اندرز",
+    return _svg(round(W), L["h"], "".join(body), "Andarz | اندرز",
                 "Andarz (Persian: اندرز, counsel): local, bilingual financial assistant")
 
 
@@ -220,7 +218,6 @@ def banner_svg():
         ".flow{stroke-dasharray:140 1300;animation:flow 9s linear infinite}"
         ".flow2{stroke-dasharray:70 1370;animation:flow 13s linear 2s infinite}"
         ".ribbon{animation:show 2s ease-out .6s both}"
-        ".dots{animation:show 2.4s ease-out .2s both}"
         ".ember{opacity:0;animation:ember var(--t) ease-out var(--d) infinite}"
         ".cur{animation:blink 1.05s steps(1) infinite}"
         "@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}"
@@ -233,7 +230,7 @@ def banner_svg():
         "@keyframes ember{0%%{opacity:0;transform:translate(0,0)}15%%{opacity:.95}"
         "100%%{opacity:0;transform:translate(var(--x),var(--y))}}"
         "@keyframes blink{50%%{opacity:0}}"
-        "@media (prefers-reduced-motion:reduce){.fade,.rise,.sway,.glow,.orbit,.orbit2,.flow,.flow2,.ribbon,.dots,.ember,.cur"
+        "@media (prefers-reduced-motion:reduce){.fade,.rise,.sway,.glow,.orbit,.orbit2,.flow,.flow2,.ribbon,.ember,.cur"
         "{animation:none}.ember{opacity:.6}}"
         "</style>" % (_num(96 + 188 * FEATHER_ROOT[0] / 64.0), _num(100 + 188 * FEATHER_ROOT[1] / 64.0)))
     defs = (
@@ -248,16 +245,11 @@ def banner_svg():
         '<stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".18" stop-color="white"/>'
         '<stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>'
         '</linearGradient><mask id="bg-ends"><rect width="%d" height="%d" fill="url(#bg-fade)"/></mask>'
-        '<pattern id="bg-dot" width="22" height="22" patternUnits="userSpaceOnUse">'
-        '<circle cx="11" cy="11" r="1.1" fill="%s"/></pattern>'
-        '<radialGradient id="bg-dotfade" cx="1110" cy="70" r="330" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="white" stop-opacity=".5"/><stop offset="1" stop-color="white" stop-opacity="0"/>'
-        '</radialGradient><mask id="bg-dotmask"><rect width="%d" height="%d" fill="url(#bg-dotfade)"/></mask>'
         '<filter id="bg-blur" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="3"/></filter>'
         '<clipPath id="bg-clip"><rect width="%d" height="%d" rx="28"/></clipPath>'
-        "</defs>" % (AMBER, AMBER, AMBER, SAND, SAND, W, W, H, SAND, W, H, W, H))
-    grid = "".join('<path d="M0 %d H%d" stroke="%s" stroke-opacity=".04"/>' % (y, W, SAND)
-                   for y in (100, 160, 220, 280))
+        "</defs>" % (AMBER, AMBER, AMBER, SAND, SAND, W, W, H, W, H))
+    # No dot grid or ruled lines behind the scene (D-0148): a generic tech backdrop that
+    # says nothing about this product. Depth comes from the glow and the sky gradient.
     ribbon = ['<path d="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="%s"/>'
               % (_wave(yc, amp, ph, lam), (AMBER, SAND)[c], op, _num(sw))
               for yc, amp, ph, lam, c, op, sw in _RIBBON]
@@ -303,9 +295,6 @@ def banner_svg():
         '<g clip-path="url(#bg-clip)">',
         '<rect width="%d" height="%d" fill="%s"/>' % (W, H, GREEN),
         '<rect width="%d" height="%d" fill="url(#bg-sky)"/>' % (W, H),
-        grid,
-        '<rect class="dots" width="%d" height="%d" fill="url(#bg-dot)" fill-opacity=".5" mask="url(#bg-dotmask)"/>'
-        % (W, H),
         '<g class="ribbon" mask="url(#bg-ends)">%s</g>' % "".join(ribbon),
         '<path id="bg-lead" d="%s" fill="none"/>' % lead,
         '<circle r="7" fill="%s" fill-opacity=".6" filter="url(#bg-blur)"><animateMotion dur="12s" begin="1s" '
@@ -329,7 +318,7 @@ def banner_svg():
         '<rect x=".5" y=".5" width="%d" height="%d" rx="27.5" fill="none" stroke="%s" stroke-opacity=".14"/>'
         % (W - 1, H - 1, SAND),
     ]
-    return _svg(W, H, "".join(body), "Andarz — اندرز",
+    return _svg(W, H, "".join(body), "Andarz | اندرز",
                 "Andarz: local, bilingual (Persian-English) financial assistant: crypto, forex, US stocks and "
                 "macro data, 85 deterministic tools, local model by default.")
 
@@ -356,7 +345,7 @@ def terminal_svg():
             '<rect width="860" height="36" rx="14" fill="#123A2C"/><rect y="22" width="860" height="14" fill="#123A2C"/>',
             '<circle cx="22" cy="18" r="6" fill="%s"/><circle cx="42" cy="18" r="6" fill="%s"/>'
             '<circle cx="62" cy="18" r="6" fill="%s"/>' % (AMBER, SAND, CREAM),
-            '<text x="430" y="23" text-anchor="middle" class="m" font-size="13" fill="%s">cmd — Andarz</text>' % SAND,
+            '<text x="430" y="23" text-anchor="middle" class="m" font-size="13" fill="%s">cmd - Andarz</text>' % SAND,
             '<g class="m">']
     for i, (y, t, c) in enumerate(lines, 1):
         body.append('<text x="22" y="%d" class="l l%d" fill="%s">%s</text>' % (y, i, c, t))

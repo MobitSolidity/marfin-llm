@@ -43,9 +43,7 @@ from types import MappingProxyType
 from typing import Any, Dict, Mapping, Optional
 
 
-# ---------------------------------------------------------------------------
 # Labels that must never be guessed.
-# ---------------------------------------------------------------------------
 
 #: Is the price current? A delayed quote silently treated as live is the single
 #: most consequential market-data error, so there is no default: UNKNOWN is a
@@ -361,9 +359,7 @@ class Quote(object):
         return {k: getattr(self, k) for k in self._FIELDS}
 
 
-# ---------------------------------------------------------------------------
 # Provider registry -- reviewed, and deliberately all disabled.
-# ---------------------------------------------------------------------------
 
 class Provider(object):
     """

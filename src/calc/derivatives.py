@@ -72,9 +72,7 @@ def _d1_d2(s, k, r, q, sigma, t):
     return d1, d1 - v
 
 
-# --------------------------------------------------------------------------
 # Pricing
-# --------------------------------------------------------------------------
 
 def black_scholes(spot: float, strike: float, time_to_expiry: float,
                   volatility: float, risk_free_rate: float,
@@ -289,9 +287,7 @@ def implied_volatility(market_price: float, spot: float, strike: float,
                       "model match the quote, not a measured property.")
 
 
-# --------------------------------------------------------------------------
 # Greeks
-# --------------------------------------------------------------------------
 
 def _greek_inputs(spot, strike, time_to_expiry, volatility, risk_free_rate,
                   option_type, dividend_yield):
@@ -422,9 +418,7 @@ def rho(spot: float, strike: float, time_to_expiry: float,
                       "Divide by 10000 for a 1bp move.")
 
 
-# --------------------------------------------------------------------------
 # Payoff and breakeven
-# --------------------------------------------------------------------------
 
 def contract_payoff(spot_at_expiry: float, strike: float, premium: float,
                     option_type: str = "call", position: str = "long",
@@ -507,9 +501,7 @@ def breakeven(strike: float, premium: float, option_type: str = "call"
                       "any early assignment.")
 
 
-# --------------------------------------------------------------------------
 # Margin and liquidation -- ESTIMATES, clearly labelled
-# --------------------------------------------------------------------------
 
 def margin_estimate(position_value: float, leverage: float,
                     maintenance_margin_rate: float = 0.25) -> CalcResult:
