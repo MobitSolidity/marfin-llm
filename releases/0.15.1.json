@@ -1,9 +1,9 @@
 {
   "benchmark_baseline": "releases/benchmark-baseline.json",
-  "created_at": "2026-12-17T18:02:27Z",
+  "created_at": "2026-12-17T18:10:52Z",
   "files": {
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "NOTICE": "fec979b46092078517a37453f123ea490af5b21dd7a2ec09dfa7f5c3bec49d70",
+    "NOTICE": "7d853cf7746d3d87c3c235bec41d5668f04c39548821be570a3f8f1402a52741",
     "VERSION": "44abf66b02260179b3a509b0f10b5f26f431f316ef4ca50f18764c9e4b8cfd4a",
     "assets/brand/favicon.svg": "55e4bef48524bb5971b21531bec06ca1aceb3ab70fded01ca2790d30a035ab78",
     "assets/brand/logo-dark.svg": "4658d3dc2a52a9ce71f50a526bd2400c475efd2f277b460eccc9156bd936245f",

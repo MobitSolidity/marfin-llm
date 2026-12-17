@@ -54,7 +54,7 @@ for n in WITH_MARK:
     check_true("%s: draws all three feathers" % n, all(('d="%s"' % d) in s for d in fs), "(V)")
     check_true("%s: the two lower feathers are cut by masks (gaps, not overlaps)" % n,
                len(re.findall(r'mask="url\(#[a-z0-9]+-f[01]\)"', s)) == 2, "(V)")
-    ids = re.findall(r'<mask id="([^"]+)"', s)
+    ids = re.findall(r'<mask id="([a-z0-9]+-f[0-9])"', s)
     check_true("%s: mask ids are unique in the file" % n, len(ids) == len(set(ids)) == 2, "(V)")
     hexes = {c.upper() for c in re.findall(r"#[0-9A-Fa-f]{6}\b", s)}
     check_true("%s: only the owner's palette" % n, hexes <= PALETTE, "(V) %s" % sorted(hexes - PALETTE))
@@ -97,5 +97,35 @@ check_true("both wordmarks are wrapped: outer group positions, inner group fades
 
 section("5. single source")
 check_true("brand files equal tools/build_brand.py output", BB.main(["--check"]) == 0, "(V)")
+
+section("6. D-0146 banner: outlines only, alive, and calm under reduced motion")
+check_true("banner has no <text>, font-family, <image>, data: or base64 (looks the same everywhere)",
+           not any(x in b for x in ("<text", "font-family", "<image", "data:", "base64")), "(A)")
+check_true("every banner line is a frozen outline from brand_glyphs.BANNER",
+           all(('d="%s"' % v[0]) in b for v in BG.BANNER.values()), "(V)")
+check_true("both taglines present (English and Persian)", "tag_en" in BG.BANNER and "tag_fa" in BG.BANNER, "(V)")
+check_true("embers rise from the feather (Simorgh story): one circle per entry",
+           b.count('class="ember"') == len(BB._EMBERS) >= 8, "(V)")
+_anim = set(re.findall(r"\.([a-z0-9]+)\{[^}]*animation:", b.split("@media")[0]))
+_calm = re.search(r"@media \(prefers-reduced-motion:reduce\)\{([^{]+)\{animation:none\}", b)
+check_true("every animated class stops under prefers-reduced-motion",
+           _calm is not None and _anim <= {c.strip()[1:] for c in _calm.group(1).split(",")}, "(V) %s" % sorted(_anim))
+for _v, _k in re.findall(r'<animate [^>]*values="([^"]+)" keyTimes="([^"]+)"', b):
+    check_true("SMIL typing: values and keyTimes have the same length",
+               len(_v.split(";")) == len(_k.split(";")), "(V)")
+check_true("the feathers in the banner have no tile (they float on the canvas)",
+           '<rect width="64" height="64" rx="15"' not in b, "(V)")
+check_true("the extractor pins JetBrains Mono by sha256",
+           "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda" in read("tools/extract_brand_glyphs.py"),
+           "(V)")
+
+section("7. D-0147 banner ribbon replaces the rising price line")
+check_true("the D-0146 price series, candles and area fill are gone",
+           not hasattr(BB, "_SERIES") and 'id="bg-series"' not in b and 'id="bg-area"' not in b, "(V)")
+_ys = [y for yc, amp, _p, _l, _c, _o, _w in BB._RIBBON for y in (yc - amp, yc + amp)]
+check_true("the ribbon stays level and below every line of text (command baseline 340)",
+           len(BB._RIBBON) >= 4 and min(_ys) > 344 and max(_ys) < BB.BANNER_H - 4, "(V) %g..%g" % (min(_ys), max(_ys)))
+check_true("the ribbon fades out at both ends and its glints stop under reduced motion",
+           'mask="url(#bg-ends)"' in b and ".flow," in b.split("@media")[1], "(V)")
 
 summary()

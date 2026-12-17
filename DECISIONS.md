@@ -8221,3 +8221,19 @@ Owner request, 2026-12-17: a world-class, highly professional logo, entirely dif
 
 **Release.** 0.15.1 (PATCH: brand assets and NOTICE only). Model, prompts, inference and code paths unchanged.
 
+## D-0146 — New animated README banner (Simorgh embers); release 0.15.1 (2026-12-17)
+
+Owner request, 2026-12-17: replace the GitHub banner with a professional, beautiful, creative and lively one.
+
+**Design.** 1200 x 380, palette only. The Simorgh feathers float without a tile inside a breathing amber glow and two slowly counter-rotating orbit rings. They rise in on load and then sway gently around their root. Embers drift up from them, after the Shahnameh scene in which Zal burns the feather to call the Simorgh. To the right is the bilingual lockup (Latin cap height = Persian alef height, amber rule), the English and Persian taglines, six chips ("Runs offline" highlighted, Crypto, Forex, US stocks, Macro, 85 tools) and the start command, which types itself with a blinking cursor. A price curve with faint candles runs under all the text, then breaks upward to the top-right corner only after the chips end (it never crosses a line of text: CHECKED by rendering). A soft light travels along it.
+
+**Engineering.** Every line of text is a frozen outline in `tools/brand_glyphs.BANNER` (Sora, Vazirmatn, and JetBrains Mono Medium for the command; OFL-1.1, pinned by google/fonts commit 5b2a790a0441798066e4271b1052c4aa2237eeee and sha256), so the banner looks the same on GitHub, in dark mode and in any browser. It has no `<text>`, no font-family and no images. CSS animations only change transform and opacity, on groups that carry no transform attribute (the D-0144 lesson). The typing uses a discrete SMIL clip, and its values/keyTimes lengths are tested (the first build had them off by one and the test caught it). A static renderer shows the final frame. Under `prefers-reduced-motion` every animated class stops and the embers stay visible.
+
+**Tests.** `tests/test_d0145.py` section 6 (8 more checks, 67 total).
+
+## D-0147 — Banner: a level silk ribbon replaces the rising price line (2026-12-17)
+
+Owner request, 2026-12-17: fix and replace the line that runs from the left up to the top-right of the README banner.
+
+The D-0146 price curve (and its candles, area fill and end dot) is gone. A ribbon of six fine wave threads runs along the bottom edge instead: amber and sand, phase-shifted so they twist like silk or the barbs of a feather in the wind. It is level, sits entirely below the command line (y 352 to 372, CHECKED by test and rendering) and fades out at both ends. Two short glints and a soft light travel along it, and a faint dot grid fills the top-right. The ribbon makes no market claim (a rising line reads as a promise of returns). Under `prefers-reduced-motion` the glints and fades stop. `tests/test_d0145.py` section 7 (3 checks).
+
