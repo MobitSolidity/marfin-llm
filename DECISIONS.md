@@ -8231,3 +8231,9 @@ Owner request, 2026-12-17: replace the GitHub banner with a professional, beauti
 
 **Tests.** `tests/test_d0145.py` section 6 (8 more checks, 67 total).
 
+## D-0147 — Banner: a level silk ribbon replaces the rising price line (2026-12-17)
+
+Owner request, 2026-12-17: fix and replace the line that runs from the left up to the top-right of the README banner.
+
+The D-0146 price curve (and its candles, area fill and end dot) is gone. A ribbon of six fine wave threads runs along the bottom edge instead: amber and sand, phase-shifted so they twist like silk or the barbs of a feather in the wind. It is level, sits entirely below the command line (y 352 to 372, CHECKED by test and rendering) and fades out at both ends. Two short glints and a soft light travel along it, and a faint dot grid fills the top-right. The ribbon makes no market claim (a rising line reads as a promise of returns). Under `prefers-reduced-motion` the glints and fades stop. `tests/test_d0145.py` section 7 (3 checks).
+
