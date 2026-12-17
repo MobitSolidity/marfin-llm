@@ -8204,3 +8204,20 @@ Owner request, 2026-12-17: replace the project logo; the D-0143 mark (a chevron 
 **Tests.** `tests/test_d0144.py` (44, offline, in `run_all.sh`): the old chevron path is gone from every brand file and the generator; every file with a mark carries both pages, the alef and a diamond dot; mark files have no strokes; the mono mark has no tile and one colour; the spine sits in the gutter with a gap on both sides; every coordinate stays on the 64-unit grid; no banner element both animates and carries a transform; `--check` shows no drift. `test_d0143` unchanged and green.
 
 **Release.** 0.15.1 (PATCH: brand assets only). Model, prompts, inference and code paths unchanged.
+
+## D-0145 — Simorgh-feather mark and font-outline wordmarks (supersedes D-0144 before merge); release 0.15.1 (2026-12-17)
+
+Owner request, 2026-12-17: a world-class, highly professional logo, entirely different from both the D-0143 chevron and the D-0144 book.
+
+**Concept.** In the Shahnameh the Simorgh gives Zal one of her feathers: burn it when you need counsel and she will come. Counsel is *andarz*. The mark is three feathers rising from a single root, the top one amber; read as a fan it is also growth. No letterform, no book, no chevron, no dot; nothing shared with Shatel's blue/green identity. Rejected along the way (prototypes rendered): boteh/paisley (read as a drop), pointed arch (religious connotation), pomegranate (read as chimneys), an asymmetric "A" (too close to D-0143), speech bubble (generic).
+
+**Construction.** Each feather is a lens of two circular arcs from the shared root to its tip (outer radius 0.60 x chord, inner 1.05 x chord; favicon 0.555 for 16 px). Each lower feather is masked by the ones above it widened by a 2.6-unit gap, so the shapes never touch and every variant stays transparent where it should. Filled shapes only. CHECKED in Chromium at 256/128/64/32/16 px; the group is optically centred in the tile.
+
+**Wordmarks.** Glyph outlines, never live text: «Andarz» in Sora SemiBold (tracking -12/1000) and «اندرز» in Vazirmatn Bold shaped with HarfBuzz, both SIL OFL-1.1 (Copyright 2019 The Sora Project Authors; Copyright 2015 The Vazirmatn Project Authors). Latin cap height equals the Persian alef height on one baseline, separated by an amber rule, so neither script is the subtitle. The outlines are baked into the generated `tools/brand_glyphs.py` by the dev-only `tools/extract_brand_glyphs.py`, which downloads the fonts from google/fonts at pinned commits (a926665019d3f7f25c8b1212cecbfa871e70de82, 55cec97403f95d01f84fa905f31ffac533af17a5) and verifies their sha256 before use. `tools/build_brand.py` stays stdlib-only. Attribution added to `NOTICE` and `LICENSES.md` (via `tools/build_licenses.py`).
+
+**Kept from D-0144.** The banner fix (position on an outer group, animation on an inner one), the palette, the file names and the served paths.
+
+**Tests.** `tests/test_d0145.py` (59, offline) replaces `tests/test_d0144.py` in `run_all.sh`: old chevron and book gone; three feathers from one root, tips in order; two masked lower feathers with unique mask ids per file; palette only; favicon uses the fuller feathers; mono has no tile and one colour; logos are outlines only (no `<text>`, font-family, data: or base64) with both scripts; generated-glyph header; stdlib-only generator; pinned font hashes; banner transform/animation separation; `--check` shows no drift.
+
+**Release.** 0.15.1 (PATCH: brand assets and NOTICE only). Model, prompts, inference and code paths unchanged.
+

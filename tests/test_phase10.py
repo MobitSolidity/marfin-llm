@@ -562,11 +562,11 @@ check_true("0.15.0 pins the token resolver and the served brand mark / dark logo
             "scripts/ui.py", "scripts/ask.py", "src/rag/datahub.py", "src/market/coingecko.py"}
            <= set(_m150.get("files", {})), "(V)")
 _m151 = {r["version"]: r for r in _chain}.get("0.15.1", {})
-check_true("0.15.1 re-pins the new brand mark, favicon and logos (D-0144); nothing else changed from 0.15.0",
+check_true("0.15.1 re-pins the new brand mark, favicon and logos (D-0144/D-0145) and NOTICE (font attribution); nothing else changed from 0.15.0",
            {"assets/brand/mark.svg", "assets/brand/favicon.svg", "assets/brand/logo.svg", "assets/brand/logo-dark.svg"}
            <= set(_m151.get("files", {}))
            and {k for k in _m151.get("files", {}) if _m151["files"][k] != _m150.get("files", {}).get(k)}
-           <= {"VERSION", "assets/brand/mark.svg", "assets/brand/favicon.svg", "assets/brand/logo.svg",
+           <= {"VERSION", "NOTICE", "assets/brand/mark.svg", "assets/brand/favicon.svg", "assets/brand/logo.svg",
                "assets/brand/logo-dark.svg"}, "(V)")
 check_true("release history is 0.10.0, 0.10.1, 0.10.2, ... with no gaps or reuse",
            [r["version"] for r in _chain][:3] == ["0.10.0", "0.10.1", "0.10.2"]

@@ -132,7 +132,7 @@ tests/test_datahub.py \
 tests/test_provider_manager.py \
 tests/test_market_data.py \
 tests/test_d0143.py \
-tests/test_d0144.py"
+tests/test_d0145.py"
 
 for t in $SUITES; do
   echo

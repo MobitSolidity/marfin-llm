@@ -48,6 +48,10 @@ def render():
            "- `tests/fixtures/coingecko/*`: verbatim CoinGecko API captures (D-0143); CoinGecko API terms "
            "(attribution \"Powered by CoinGecko\", no resale or redistribution of API access). Not licensed "
            "to you by this project.",
+           "- `assets/brand/logo*.svg`, `assets/brand/banner.svg`, `tools/brand_glyphs.py`: the wordmarks are "
+           "glyph outlines from Sora SemiBold (Copyright 2019 The Sora Project Authors) and Vazirmatn Bold "
+           "(Copyright 2015 The Vazirmatn Project Authors), both SIL Open Font License 1.1 (D-0145). The "
+           "fonts themselves are not distributed.",
            "- `configs/model-cards/*.json`: configuration files published by the model authors, under "
            "their licences.",
            "- Data and model outputs in `evidence/` keep the terms of the source they came from (tables below).",
