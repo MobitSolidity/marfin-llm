@@ -52,9 +52,7 @@ class PaperError(RuntimeError):
     """A paper-trading request was refused. Refusals raise; they never return."""
 
 
-# ---------------------------------------------------------------------------
 # Vocabularies
-# ---------------------------------------------------------------------------
 
 ENVIRONMENT = "PAPER"                 # the only environment this engine serves
 PAPER_ACCOUNT_PREFIX = "PAPER-"       # SS.6.3: unambiguous identifiers
@@ -139,9 +137,7 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-# ---------------------------------------------------------------------------
 # Inputs: quotes and limits (immutable)
-# ---------------------------------------------------------------------------
 
 class _Frozen(object):
     __slots__ = ("_frozen",)
@@ -231,9 +227,7 @@ class RiskLimits(_Frozen):
         self._frozen = True
 
 
-# ---------------------------------------------------------------------------
 # Durable stores: audit log, idempotency, kill switch
-# ---------------------------------------------------------------------------
 
 def _append_durable(path: str, line: str) -> None:
     with open(path, "a", encoding="utf-8") as fh:
@@ -397,9 +391,7 @@ class KillSwitch(object):
                                 reason=str(reason)[:200])
 
 
-# ---------------------------------------------------------------------------
 # The simulated venue
-# ---------------------------------------------------------------------------
 
 class VenueDisconnected(PaperError):
     """The venue could not be reached. The order's state is UNKNOWN, not failed."""
@@ -532,9 +524,7 @@ class PaperVenue(object):
         return {k: v for k, v in pos.items() if abs(v) > 1e-12}
 
 
-# ---------------------------------------------------------------------------
 # The engine
-# ---------------------------------------------------------------------------
 
 class PaperEngine(object):
     """

@@ -82,9 +82,7 @@ def _rel(path):
     return os.path.relpath(os.path.abspath(path), ROOT).replace("\\", "/")
 
 
-# ---------------------------------------------------------------------------
 # what run_all.sh actually runs
-# ---------------------------------------------------------------------------
 def suites(root=ROOT):
     """The SUITES list from tests/run_all.sh, in order. Read, not re-declared."""
     txt = open(os.path.join(root, "tests", "run_all.sh"), encoding="utf-8").read()
@@ -104,9 +102,7 @@ def batteries(root=ROOT):
     return out
 
 
-# ---------------------------------------------------------------------------
 # what each battery patches, and which suite judges it
-# ---------------------------------------------------------------------------
 def _join_constants(node):
     """Leading string constants of an os.path.join(...) call, after ROOT/HERE."""
     parts = []
@@ -179,9 +175,7 @@ def battery_files(battery, root=ROOT):
     return sorted(targets), sorted(oracles)
 
 
-# ---------------------------------------------------------------------------
 # what each suite reaches
-# ---------------------------------------------------------------------------
 _GRAPH_CACHE = {}
 
 
@@ -238,9 +232,7 @@ def suite_reaches(suite, changed, graph, root=ROOT):
     return None
 
 
-# ---------------------------------------------------------------------------
 # the analysis
-# ---------------------------------------------------------------------------
 def analyse(changed, root=ROOT):
     changed = sorted({c.replace("\\", "/") for c in changed})
     graph = import_graph(root)

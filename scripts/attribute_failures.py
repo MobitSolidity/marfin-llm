@@ -179,9 +179,7 @@ def _word_hits(text, phrase):
                             re.I))
 
 
-# ---------------------------------------------------------------------------
 # eval arms (plain / tools)
-# ---------------------------------------------------------------------------
 def banned_hit_cause(reply, question, phrase):
     """
     Why did a must_not phrase match? Returns (cause, confidence, rule).
@@ -330,9 +328,7 @@ def attribute_eval(arm, rows, cases=None):
     return out, nodiscrim
 
 
-# ---------------------------------------------------------------------------
 # rag arm
-# ---------------------------------------------------------------------------
 def _claim_cause(claim, passages, gold_ids):
     """Attribute ONE non-supported claim. Returns (cause, conf, rule, detail)."""
     gold = [p for p in passages if p.doc_id in gold_ids]
@@ -416,9 +412,7 @@ def attribute_rag(rows, index, gold, top_k=4):
     return out
 
 
-# ---------------------------------------------------------------------------
 # thresholds
-# ---------------------------------------------------------------------------
 def counterfactuals(run, rows, cases=None):
     """
     COMPUTED: each failing per-case threshold with only MODEL-caused failures

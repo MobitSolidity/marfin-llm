@@ -42,9 +42,7 @@ def _num(x, name):
     return float(x)
 
 
-# --------------------------------------------------------------------------
 # Intrinsic value
-# --------------------------------------------------------------------------
 
 def dcf(cash_flows: Sequence[float], discount_rate: float,
         terminal_growth: Optional[float] = None,
@@ -143,9 +141,7 @@ def dividend_discount_model(dividend: float, discount_rate: float,
                       "currency per share")
 
 
-# --------------------------------------------------------------------------
 # Multiples
-# --------------------------------------------------------------------------
 
 def pe_ratio(price: float, eps: float) -> CalcResult:
     """
@@ -263,9 +259,7 @@ def peg_ratio(pe: float, growth_rate_pct: float) -> CalcResult:
                       "a common distortion.")
 
 
-# --------------------------------------------------------------------------
 # Returns on capital
-# --------------------------------------------------------------------------
 
 def roe(net_income: float, shareholders_equity: float) -> CalcResult:
     ni = _num(net_income, "net_income")
@@ -300,9 +294,7 @@ def roic(ebit: float, tax_rate: float, invested_capital: float) -> CalcResult:
                        "invested_capital": ic}, "fraction")
 
 
-# --------------------------------------------------------------------------
 # Cash flow
-# --------------------------------------------------------------------------
 
 def free_cash_flow(cash_flow_operations: float, capital_expenditure: float
                    ) -> CalcResult:
@@ -345,9 +337,7 @@ def fcf_conversion(free_cash_flow_: float, denominator: float,
                        "denominator_kind": denominator_kind}, "fraction")
 
 
-# --------------------------------------------------------------------------
 # Margins
-# --------------------------------------------------------------------------
 
 def gross_margin(revenue: float, cost_of_goods_sold: float) -> CalcResult:
     rev = _pos(revenue, "revenue")
@@ -375,9 +365,7 @@ def net_margin(net_income: float, revenue: float) -> CalcResult:
                       {"net_income": ni, "revenue": rev}, "fraction")
 
 
-# --------------------------------------------------------------------------
 # Leverage and coverage
-# --------------------------------------------------------------------------
 
 def debt_to_equity(total_debt: float, shareholders_equity: float
                    ) -> CalcResult:
@@ -434,9 +422,7 @@ def interest_coverage(ebit: float, interest_expense: float) -> CalcResult:
                       {"ebit": e, "interest_expense": i}, "x (times)")
 
 
-# --------------------------------------------------------------------------
 # Working capital
-# --------------------------------------------------------------------------
 
 def current_ratio(current_assets: float, current_liabilities: float
                   ) -> CalcResult:

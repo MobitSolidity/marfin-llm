@@ -72,9 +72,7 @@ def _rate(x, name):
     return r
 
 
-# --------------------------------------------------------------------------
 # Cash flows
-# --------------------------------------------------------------------------
 
 def cash_flow_schedule(face_value: float, coupon_rate: float,
                        years_to_maturity: float, frequency: int = 2
@@ -168,9 +166,7 @@ def bond_price(face_value: float, coupon_rate: float, ytm: float,
                       "accrued interest to get the dirty (invoice) price.")
 
 
-# --------------------------------------------------------------------------
 # Accrued interest and price conventions
-# --------------------------------------------------------------------------
 
 def accrued_interest(face_value: float, coupon_rate: float,
                      days_since_last_coupon: float,
@@ -248,9 +244,7 @@ def clean_price(dirty_price_: float, accrued: float) -> CalcResult:
                       "currency (clean)")
 
 
-# --------------------------------------------------------------------------
 # Yield solving
-# --------------------------------------------------------------------------
 
 def _solve_yield(price, fv, c, n, f, redemption, label):
     """
@@ -382,9 +376,7 @@ def yield_to_call(price: float, face_value: float, coupon_rate: float,
                       "the bond is callable.")
 
 
-# --------------------------------------------------------------------------
 # Interest-rate risk
-# --------------------------------------------------------------------------
 
 def _duration_parts(fv, c, y, n, f, redemption=None):
     """Return (price, macaulay_years) computed from discounted cash flows."""

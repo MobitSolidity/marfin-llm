@@ -160,9 +160,7 @@ register("concentration", rr.concentration,
          {"weights": ARR}, ["weights"])
 
 
-# ==========================================================================
 # VALUATION AND ACCOUNTING (R14)
-# ==========================================================================
 
 INT = {"type": "integer"}
 BOOL = {"type": "boolean"}
@@ -298,9 +296,7 @@ register("cash_conversion_cycle", val.cash_conversion_cycle,
           "days_payables_outstanding"])
 
 
-# ==========================================================================
 # TECHNICAL INDICATORS (R14)
-# ==========================================================================
 
 register("sma", tech.sma, "Simple moving average; returns the latest value.",
          {"prices": ARR, "period": INT}, ["prices", "period"])
@@ -363,9 +359,7 @@ register("obv", tech.obv,
          {"closes": ARR, "volumes": ARR}, ["closes", "volumes"])
 
 
-# ==========================================================================
 # FIXED INCOME (R14)
-# ==========================================================================
 
 register("cash_flow_schedule", fi.cash_flow_schedule,
          "Full coupon schedule with principal at maturity.",
@@ -438,9 +432,7 @@ register("dv01", fi.dv01,
          ["face_value", "coupon_rate", "ytm", "years_to_maturity"])
 
 
-# ==========================================================================
 # DERIVATIVES (R14)
-# ==========================================================================
 
 register("black_scholes", der.black_scholes,
          "European option price. volatility and rates are FRACTIONS; "

@@ -1009,7 +1009,7 @@ class App(object):
     def _unknown_card(self):
         return ('<div class="card"><h2>موارد بدون منبع <span class="muted">(UNKNOWN)</span></h2><table>%s</table>'
                 '<p class="note">این‌ها حدس زده یا صفر نشان داده نمی‌شوند؛ منبع‌های پیشنهادی در «پرسش‌های باز» آمده‌اند.</p></div>'
-                ) % "".join('<tr><th>%s</th><td>UNKNOWN <span class="muted">— %s</span></td></tr>' % (esc(k), esc(w))
+                ) % "".join('<tr><th>%s</th><td>UNKNOWN <span class="muted">: %s</span></td></tr>' % (esc(k), esc(w))
                             for k, w in self.MONITOR_UNKNOWN)
 
     def _monitor_crypto(self, ident, vs, days):
@@ -1774,7 +1774,7 @@ class App(object):
                    'پیش‌فرض (موتور آفلاین) به کار می‌رود.</div>' % esc(self.settings_error)) + msg
         rows = PS.provider_rows(self.settings)
         act = self.settings["active"]
-        opts = "".join('<option value="%s"%s>%s — %s</option>' % (
+        opts = "".join('<option value="%s"%s>%s: %s</option>' % (
             esc(r["provider"]), " selected" if r["provider"] == act.get("provider") else "",
             esc(r["provider"]), esc(r["label"])) for r in rows)
         engine_card = (

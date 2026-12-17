@@ -44,9 +44,7 @@ from typing import Any, Dict, List, Optional, TextIO
 from .providers import (KNOWN_FREE_TIER, PROVIDERS, credential_status,
                         provider_names, redact)
 
-# ---------------------------------------------------------------------------
 # Capability detection.
-# ---------------------------------------------------------------------------
 
 def _stream_is_tty(stream: TextIO) -> bool:
     try:
@@ -129,9 +127,7 @@ def _enable_windows_ansi() -> bool:
         return False
 
 
-# ---------------------------------------------------------------------------
 # Style: three tiers, one information set.
-# ---------------------------------------------------------------------------
 
 _ANSI = {
     "reset": "\033[0m",
@@ -218,9 +214,7 @@ def pad(text: str, width: int, align: str = "left") -> str:
     return text + " " * gap
 
 
-# ---------------------------------------------------------------------------
 # The wordmark.
-# ---------------------------------------------------------------------------
 # Hand-built rather than generated, so it renders identically everywhere and
 # needs no font, no figlet install and no network.
 _WORDMARK = [
@@ -262,9 +256,7 @@ def wordmark(style: Style, width: int = 78) -> List[str]:
     return lines
 
 
-# ---------------------------------------------------------------------------
 # Frame primitives.
-# ---------------------------------------------------------------------------
 
 def _box_top(style: Style, width: int, title: str = "") -> str:
     # DEFECT FOUND BY MEASUREMENT 2026-08-27. The fill was `width - 4 - len`,
@@ -372,9 +364,7 @@ def _box_bottom(style: Style, width: int) -> str:
     return style.c("frame", g["bl"] + g["h"] * (width - 2) + g["br"])
 
 
-# ---------------------------------------------------------------------------
 # Content sections.
-# ---------------------------------------------------------------------------
 
 _TIER_WORD = {True: "FREE", False: "PAID", None: "UNKNOWN"}
 _TIER_COLOUR = {True: "free", False: "paid", None: "unk"}
@@ -476,9 +466,7 @@ def guardrail_rows(style: Style) -> List[str]:
     ]
 
 
-# ---------------------------------------------------------------------------
 # Assembly.
-# ---------------------------------------------------------------------------
 
 PANEL_WIDTH = 78
 

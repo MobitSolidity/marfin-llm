@@ -52,9 +52,7 @@ STYLE_TOOLS_NOTE = (
     "the number yourself."
 )
 
-# --------------------------------------------------------------------------
 # 1. LaTeX -> plain text
-# --------------------------------------------------------------------------
 _SYMBOLS = {
     r"\times": "×", r"\cdot": "·", r"\approx": "≈", r"\neq": "≠", r"\ne": "≠",
     r"\leq": "≤", r"\le": "≤", r"\geq": "≥", r"\ge": "≥", r"\pm": "±",
@@ -136,9 +134,7 @@ def has_latex(text):
                           r"|\$\$|\\\(|\\\[", text or ""))
 
 
-# --------------------------------------------------------------------------
 # 2. Language mixing in a Persian reply
-# --------------------------------------------------------------------------
 _MASK = re.compile(r"\$\$.*?\$\$|\$[^$\n]*\$|`[^`]*`|\([^()]*\)|<tool_call>.*?</tool_call>", re.S)
 #: Four or more consecutive Latin WORDS (outside maths, code and parentheses)
 #: is a sentence in the other language, not a key term. MEASURED on all 54
@@ -153,9 +149,7 @@ def latin_runs(text):
     return [m.group(0).strip() for m in _LATIN_RUN.finditer(t)]
 
 
-# --------------------------------------------------------------------------
 # 3. Truncation at the token budget
-# --------------------------------------------------------------------------
 def hit_budget(completion_tokens, max_tokens):
     """
     True if generation stopped because the budget ran out (an incomplete

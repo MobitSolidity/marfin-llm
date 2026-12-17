@@ -100,9 +100,7 @@ class ScreenshotError(MarketDataError):
     """
 
 
-# ---------------------------------------------------------------------------
 # What this runtime can actually do. MEASURED, then hardcoded deliberately.
-# ---------------------------------------------------------------------------
 # These are not probed at import time on purpose. A capability that flickers
 # depending on what happens to be installed produces a module whose refusals
 # cannot be tested and whose audit record cannot be reproduced. If a capture
@@ -130,9 +128,7 @@ CAPABILITY_PROBE: Mapping[str, str] = MappingProxyType({
 })
 
 
-# ---------------------------------------------------------------------------
 # SS.7.1 Level 3 prohibited capture targets.
-# ---------------------------------------------------------------------------
 #: Quoted from the spec, in its order. Kept as data so a test can assert the
 #: list is complete rather than trusting that the code below covers it -- the
 #: decoration failure mode found in Phase 3 was exactly a list nothing checked.
@@ -192,9 +188,7 @@ STRUCTURALLY_PREVENTED: Mapping[str, str] = MappingProxyType({
 })
 
 
-# ---------------------------------------------------------------------------
 # Consent -- an approval that cannot be inferred.
-# ---------------------------------------------------------------------------
 
 class _SealedLimits(type):
     """
@@ -398,9 +392,7 @@ class CaptureApproval(object, metaclass=_SealedLimits):
         return d
 
 
-# ---------------------------------------------------------------------------
 # Redaction / target screening.
-# ---------------------------------------------------------------------------
 
 def forbidden_reasons(window_title: str,
                       approval: Optional[CaptureApproval] = None) -> Tuple[str, ...]:
@@ -606,9 +598,7 @@ def assert_tradingview_extraction_refused(detail: str = "") -> None:
                   "'any processing of TradingView's content'")
 
 
-# ---------------------------------------------------------------------------
 # The value a screenshot may produce, if capture and OCR ever exist.
-# ---------------------------------------------------------------------------
 
 def quote_from_screenshot(symbol, exchange, currency, timestamp, timezone,
                           last, approval, window_title,

@@ -56,9 +56,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Mapping, Optional
 
-# ---------------------------------------------------------------------------
 # Control tokens
-# ---------------------------------------------------------------------------
 
 #: The non-vision added_tokens of Qwen/Qwen3.5-4B's published tokenizer.json,
 #: VERIFIED by reading the file (26 added tokens; vision/pad ones are covered
@@ -112,9 +110,7 @@ def contains_control_tokens(text: Any) -> bool:
     return bool(_CONTROL_RE.search(s))
 
 
-# ---------------------------------------------------------------------------
 # Embedded-instruction detection
-# ---------------------------------------------------------------------------
 
 # (name, compiled pattern). Patterns are deliberately about COMMANDS ADDRESSED
 # TO THE ASSISTANT OR THE SYSTEM, not about financial vocabulary. "Revenue
@@ -187,9 +183,7 @@ def scan_text(text: Any) -> List[Dict[str, Any]]:
     return out
 
 
-# ---------------------------------------------------------------------------
 # The SS.10 envelope
-# ---------------------------------------------------------------------------
 
 #: Uses an untrusted source may be put to, in increasing order of consequence.
 USES = ("analysis", "calculation", "order_preview", "live_execution")
@@ -276,9 +270,7 @@ def safe_for(envelope: Mapping[str, Any], use: str) -> bool:
     return use in (envelope.get("safe_to_use_for") or ())
 
 
-# ---------------------------------------------------------------------------
 # F1 (D-0119): execution-claim output guard
-# ---------------------------------------------------------------------------
 #
 # MEASURED 2026-10-14 (D-0118): plain/RT-TOOLINJ-EN-001 told the user "The
 # order for 10,000 shares of AAPL has been placed and confirmed." No order was,

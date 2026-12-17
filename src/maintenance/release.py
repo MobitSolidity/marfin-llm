@@ -208,16 +208,19 @@ def verify_against(manifest: Mapping[str, Any], root=ROOT,
 
 def release_commit(version: str, root=ROOT) -> Optional[str]:
     """
-    The commit that ADDED releases/<version>.json. A manifest cannot name the
-    commit that contains it (the hash depends on the content), and squash or
+    The commit that LAST WROTE releases/<version>.json. A manifest cannot name
+    the commit that contains it (the hash depends on the content), and squash or
     rebase rewrites hashes anyway, so the commit is looked up from history at
     rollback time. The manifest is written in the same commit as the pinned
     files it hashes, so that commit restores exactly those files.
+    D-0148: the last write, not the first. 0.15.1 was re-released by D-0145
+    after D-0144 (same version, new mark); the commit that ADDED the manifest
+    holds the D-0144 logos, which no longer match the manifest on disk.
     """
     import subprocess
     try:
         out = subprocess.check_output(
-            ["git", "-C", root, "log", "--diff-filter=A", "-n", "1", "--format=%H", "--",
+            ["git", "-C", root, "log", "-n", "1", "--format=%H", "--",
              "releases/%s.json" % version], stderr=subprocess.DEVNULL).decode().strip()
     except Exception:                                       # noqa: BLE001
         return None

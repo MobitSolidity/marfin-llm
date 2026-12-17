@@ -153,9 +153,7 @@ class WebhookAuthError(WebhookError):
     """
 
 
-# ---------------------------------------------------------------------------
 # SS.7.1 Level 4: the sixteen required validations, as data.
-# ---------------------------------------------------------------------------
 #: Quoted from the spec in its order. Data, not prose, so a test can assert that
 #: every one is actually reached -- the Phase 3 lesson is that a documented list
 #: nobody checks is decoration. VALIDATION_KEYS below maps each to the function
@@ -225,9 +223,7 @@ PROHIBITION_ENFORCEMENT: Mapping[str, str] = MappingProxyType({
 })
 
 
-# ---------------------------------------------------------------------------
 # Keys that make a payload an instruction rather than an observation.
-# ---------------------------------------------------------------------------
 #: Refused at parse time, per key group, with the prohibition each maps to.
 #:
 #: EXACT matching on this map is the FIRST of two layers. It was the only layer
@@ -414,9 +410,7 @@ MAX_CLOCK_SKEW_SECONDS = 60
 ALLOWED_TIMEFRAMES = ("1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w")
 
 
-# ---------------------------------------------------------------------------
 # Redaction.
-# ---------------------------------------------------------------------------
 
 def redact_headers(headers: Mapping[str, str]) -> Dict[str, str]:
     """
@@ -440,9 +434,7 @@ def redact_headers(headers: Mapping[str, str]) -> Dict[str, str]:
     return out
 
 
-# ---------------------------------------------------------------------------
 # The validated event -- an observation, with no capability attached.
-# ---------------------------------------------------------------------------
 
 class ValidatedEvent(object):
     """
@@ -617,9 +609,7 @@ class ValidatedEvent(object):
         return d
 
 
-# ---------------------------------------------------------------------------
 # Validation helpers. Each returns nothing and raises on refusal.
-# ---------------------------------------------------------------------------
 
 def _utc_now():
     return datetime.datetime.now(datetime.timezone.utc)
@@ -925,9 +915,7 @@ def manifest() -> Dict[str, Any]:
             "queue": "append-only JSONL, fsync before acknowledgement"}
 
 
-# ---------------------------------------------------------------------------
 # The durable queue.
-# ---------------------------------------------------------------------------
 
 class EventQueue(object):
     """
@@ -1054,9 +1042,7 @@ class EventQueue(object):
         return tuple(out)
 
 
-# ---------------------------------------------------------------------------
 # The receiver.
-# ---------------------------------------------------------------------------
 
 #: Maps each of the sixteen required validations to the callable or step that
 #: performs it. A test asserts this covers VALIDATIONS exactly -- the mechanism

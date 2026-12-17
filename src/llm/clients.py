@@ -68,9 +68,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from .providers import ProviderError, get_api_key, get_provider, redact, resolve_base_url
 
-# ---------------------------------------------------------------------------
 # Transport policy.
-# ---------------------------------------------------------------------------
 # A CPU-bound local run takes 49 s just to produce its first token, so a
 # remote call that takes 60 s is still an improvement and must not be killed as
 # a timeout. 120 s is the ceiling: past that, something is wrong rather than
@@ -117,9 +115,7 @@ class RemoteCallError(ProviderError):
     """
 
 
-# ---------------------------------------------------------------------------
 # Spend gate.
-# ---------------------------------------------------------------------------
 
 _LOCALHOST_RE = re.compile(
     r"^https?://(localhost|127(\.\d{1,3}){3}|\[::1\]|0\.0\.0\.0)(:\d+)?(/|$)")
@@ -175,9 +171,7 @@ def spend_gate(provider: str, allow_paid: bool = False,
             "free_tier": free, "allowed": True}
 
 
-# ---------------------------------------------------------------------------
 # HTTP, once, for all three dialects.
-# ---------------------------------------------------------------------------
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """
@@ -283,9 +277,7 @@ def _error_text(resp: Dict[str, Any], key: Optional[str]) -> str:
     return redact("HTTP %s: %s" % (resp.get("status"), msg), key)
 
 
-# ---------------------------------------------------------------------------
 # Dialect: OpenAI chat-completions. Serves 9 of the 12 registry entries.
-# ---------------------------------------------------------------------------
 
 def _openai_request(base_url: str, key: Optional[str], model_id: str,
                     prompt: str, max_tokens: int, temperature: float,
@@ -354,9 +346,7 @@ def _openai_parse(js: Any) -> Dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # Dialect: Anthropic messages.
-# ---------------------------------------------------------------------------
 
 def _anthropic_request(base_url: str, key: Optional[str], model_id: str,
                        prompt: str, max_tokens: int,
@@ -422,9 +412,7 @@ def _anthropic_parse(js: Any) -> Dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # Dialect: Google Gemini generateContent.
-# ---------------------------------------------------------------------------
 
 def _google_request(base_url: str, key: Optional[str], model_id: str,
                     prompt: str, max_tokens: int,
@@ -504,9 +492,7 @@ def _google_parse(js: Any) -> Dict[str, Any]:
     }
 
 
-# ---------------------------------------------------------------------------
 # The one public entry point.
-# ---------------------------------------------------------------------------
 
 def chat(provider: str, prompt: str, max_tokens: int,
          model_id: Optional[str] = None,

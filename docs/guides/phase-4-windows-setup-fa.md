@@ -84,6 +84,9 @@ $env:PYTHONIOENCODING = "utf-8"
 pip install llama-cpp-python psutil --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
 ```
 
+> اگر نصب وسط کار قطع می‌شود یا اینترنت پایدار ندارید، نصب آفلاین با پوشهٔ wheelhouse و
+> نکتهٔ امنیتیِ `--extra-index-url` در [راهنمای شبکه و نصب آفلاین](network-offline-fa.md) آمده است.
+
 ### ۳.۱. چرا دستور ساده شکست می‌خورد
 
 نسخه‌ی اول این راهنما `pip install llama-cpp-python psutil` را

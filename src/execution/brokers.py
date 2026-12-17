@@ -190,10 +190,8 @@ def register_adapter(a: BrokerAdapter) -> BrokerAdapter:
     return a
 
 
-# ---------------------------------------------------------------------------
 # The catalog. Everything below is DOCUMENTED: read from public documentation,
 # never exercised with a credential. UNKNOWN is recorded as UNKNOWN.
-# ---------------------------------------------------------------------------
 
 _COMMON_UNVERIFIABLE = (
     "that supplied credentials authenticate at all",

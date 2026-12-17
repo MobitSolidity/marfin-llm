@@ -49,7 +49,6 @@ class MacroError(RuntimeError):
     """A refusal. The message never contains an API key."""
 
 
-# ---------------------------------------------------------------------------
 # The catalogue. Units/frequencies VERIFIED 2026-10-23 from the source itself:
 #   FRED: GET /fred/series?series_id=<id> -> "units", "frequency",
 #         "seasonal_adjustment_short"   (the owner's key, via FRED_API_KEY)
@@ -62,7 +61,6 @@ class MacroError(RuntimeError):
 # figure as "scale unknown", MEASURED 2026-10-23 on "CPI was 336.298".
 # `terms` are the words a question must contain to select the series; matched
 # on fold()ed text, so Persian digit/letter variants match too.
-# ---------------------------------------------------------------------------
 SERIES: Dict[str, Dict[str, Any]] = {
     "CPIAUCSL": {
         "source": "fred", "unit": "Index 1982-1984=100", "units_note": "Index 1982-1984=100",

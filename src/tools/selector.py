@@ -45,11 +45,9 @@ from typing import Any, Dict, List, Optional, Sequence, Set
 
 from tools.registry import tool_names, tool_schemas
 
-# ---------------------------------------------------------------------------
 # Family membership. Derived from the calc modules rather than hand-listed, so
 # a newly registered tool cannot silently fall outside every family and become
 # unreachable through the selector.
-# ---------------------------------------------------------------------------
 
 FAMILIES = ("returns_risk", "valuation", "technicals", "fixed_income",
             "derivatives")
@@ -81,11 +79,9 @@ TOOL_FAMILY: Dict[str, str] = _build_family_map()
 # letting it silently disappear from a subset at runtime.
 UNCLASSIFIED: Set[str] = set(tool_names()) - set(TOOL_FAMILY)
 
-# ---------------------------------------------------------------------------
 # Keyword signals, bilingual. Persian terms are included because the target
 # user works in both languages and a router that only understands English
 # would silently degrade to CORE for every Persian query.
-# ---------------------------------------------------------------------------
 
 _KEYWORDS: Dict[str, Sequence[str]] = {
     "valuation": (
@@ -245,7 +241,6 @@ def _matches(word: str, hay: str) -> bool:
     return w in hay
 
 
-# ---------------------------------------------------------------------------
 # DERIVED SIGNALS: every tool's own name routes to its own family.
 #
 # WHY, MEASURED 2026-08-30 while closing R18 ("router keyword lists need
@@ -276,7 +271,6 @@ def _matches(word: str, hay: str) -> bool:
 #
 # This ADDS signals and removes none, so the recall-first rule is preserved:
 # no query that previously reached a family can stop reaching it.
-# ---------------------------------------------------------------------------
 
 _NAME_PART_MIN = 4
 

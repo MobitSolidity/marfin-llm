@@ -8237,3 +8237,23 @@ Owner request, 2026-12-17: fix and replace the line that runs from the left up t
 
 The D-0146 price curve (and its candles, area fill and end dot) is gone. A ribbon of six fine wave threads runs along the bottom edge instead: amber and sand, phase-shifted so they twist like silk or the barbs of a feather in the wind. It is level, sits entirely below the command line (y 352 to 372, CHECKED by test and rendering) and fades out at both ends. Two short glints and a soft light travel along it, and a faint dot grid fills the top-right. The ribbon makes no market claim (a rising line reads as a promise of returns). Under `prefers-reduced-motion` the glints and fades stop. `tests/test_d0145.py` section 7 (3 checks).
 
+
+## D-0148: Network doctor, resumable verified model download, anti-slop hygiene; release 0.16.0 (2026-12-17)
+
+Owner request, 2026-12-17: read [iran-dev-skill](https://github.com/moeinforoughi/iran-dev-skill) and [anti-slop](https://github.com/miqdadbadjuber/anti-slop) and fix and strengthen the project accordingly.
+
+**From iran-dev-skill (network and offline-first).** Users may be on slow, filtered or unstable links, and the costliest step is a 2.74 GB model download. Added:
+
+- `src/net/diagnose.py` + `scripts/doctor.py`: offline local report by default (proxy with credentials redacted, TLS verification state, certificate-related env vars, packages, model sha256 against the pins). `--probe` takes a profile (model, install, crypto, macro, stocks) or named targets, at most 3 per run; `--all` needs `--yes`. Each probe is DNS + one HTTPS GET with certificate checks on and no API key, classified as dns / tcp_timeout / conn_reset / tls / http_401 / 403 / 404 / 429 / 5xx with Persian and English advice and a UTC timestamp.
+- `src/net/download.py` + `scripts/fetch_model.py`: Range resume from a kept `.part`, bounded retries with backoff, Retry-After on 429, no retry on 400/401/403/404/410, https only (including `--base-url` mirrors), install only on pinned size + sha256 match, otherwise `*.rejected`. `--verify PATH` checks a copied file offline. Default: Qwen3.5-4B-Q4_K_M.gguf at revision e87f176479d0855a907a41277aca2f8ee7a09523.
+- `docs/guides/network-offline-fa.md` (Persian): doctor, resumable download, mirrors, wheelhouse install with `--no-index`, the `--extra-index-url` caveat (pip treats both indexes as equal; use `--only-binary=:all:` and a constraints file), `git bundle`, per-process proxy, and what never to do (disable TLS, `--trusted-host`). Linked from README and the Windows setup guide.
+
+**From anti-slop (no generic output).** Em dashes removed from README, brand SVG titles ("Andarz | اندرز"), the terminal title, `docs/deployment.md` heading and two UI prose strings (a lone dash stays as the empty-cell marker). 310 decorative separator comment lines removed from 37 files in src/scripts/tools (comments only; compileall and the suites pass). The banner's dot grid and ruled lines are removed (a generic tech backdrop); glow, orbits, embers, ribbon and typing stay, each with its reason in the new `DESIGN.md`. New `AGENTS.md` sets the rules for future changes.
+
+**Not changed, on purpose.** `docs/guides/phase-4-windows-setup-fa.md` still has its em dashes (about 90; a full copy pass is a separate change). DECISIONS.md history is not rewritten. Test files keep their separator comments (out of scope). No HTTP client was rewritten: the existing retry logic in `src/rag/macro.py` stays.
+
+**Tests.** `tests/test_d0148.py` (48, offline, fake opener): classifier mapping, probe budget, https-only, proxy redaction, interrupted download resumes with a Range request, mismatched bytes are rejected and not installed, 403 not retried, 429 bounded and Retry-After honoured, no file disables TLS, no em dash in README/brand/new docs, no separator comments, banner has no grid. Added to `run_all.sh` (34 suites).
+
+**Defect found and fixed.** Making 0.15.1 an older release exposed a rollback bug: `release_commit` returned the commit that first ADDED `releases/0.15.1.json` (D-0144), but D-0145 rewrote that manifest for a new mark under the same version, so the commit held the wrong logos and `rollback_plan("0.15.1")` refused. It now returns the commit that last wrote the manifest. `tests/test_d0148.py` section 7 pins it; `tests/test_phase10.py` rolls back every older release.
+
+**Release.** 0.16.0 (MINOR: new user-facing tools). Model, prompts and inference settings unchanged.

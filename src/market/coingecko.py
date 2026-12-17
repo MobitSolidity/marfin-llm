@@ -283,9 +283,7 @@ def fetch_chart(coin_id: str, vs: str = "usd", days: int = 90, http_get: Optiona
     return parse_chart((http_get or _http_get)(chart_url(coin_id, vs, days)))
 
 
-# ---------------------------------------------------------------------------------------------
 # D-0143: token lookup (search, coin detail, contract address)
-# ---------------------------------------------------------------------------------------------
 def _refused(payload: Any) -> None:
     if isinstance(payload, dict):
         if str(payload.get("error") or "").lower() == "coin not found":

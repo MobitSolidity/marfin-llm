@@ -1,4 +1,4 @@
-# Deployment (Phase 9, D-0126) — Windows 11, i5-12400, CPU only
+# Deployment (Phase 9, D-0126): Windows 11, i5-12400, CPU only
 
 **1. Model** (VERIFY the checksum before use):
 ```powershell

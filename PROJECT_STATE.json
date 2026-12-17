@@ -139,7 +139,15 @@
     "releases/0.15.1.json",
     "tools/brand_glyphs.py",
     "tools/extract_brand_glyphs.py",
-    "tests/test_d0145.py"
+    "tests/test_d0145.py",
+    "src/net/diagnose.py",
+    "src/net/download.py",
+    "scripts/doctor.py",
+    "scripts/fetch_model.py",
+    "docs/guides/network-offline-fa.md",
+    "AGENTS.md",
+    "DESIGN.md",
+    "tests/test_d0148.py"
   ],
   "decisions": [
     "D-0001 Master prompt v2.0 is canonical",
@@ -242,7 +250,8 @@
     "D-0144 new Andarz mark: open book of counsel (andarz-nameh) with a calligraphic alef spine and a diamond nuqta, replacing the D-0143 chevron-and-dot that read as generic and close to the Shatel brand; Persian dal redrawn; README banner wordmark position fixed (CSS animation transform overrode the SVG transform, MEASURED); release 0.15.1",
     "D-0145 Simorgh-feather mark (three feathers from one root; Shahnameh: Zal burns the feather for counsel) and font-outline wordmarks (Sora SemiBold + Vazirmatn Bold, OFL-1.1), superseding the unmerged D-0144 book; banner fix kept; release 0.15.1",
     "D-0146 new animated README banner: tile-less Simorgh feathers with breathing glow, orbit rings, rising embers, bilingual outline text, self-typing command, price curve that breaks out after the text; JetBrains Mono (OFL-1.1) for the command; release 0.15.1",
-    "D-0147 banner: the rising price line replaced by a level, twisting silk ribbon along the bottom edge with travelling glints; faint dot grid top-right"
+    "D-0147 banner: the rising price line replaced by a level, twisting silk ribbon along the bottom edge with travelling glints; faint dot grid top-right",
+    "D-0148 network doctor (offline by default, max 3 probes, classified failures) + resumable sha256-verified model download + Persian offline guide; anti-slop: em dashes out of user copy, separator comments removed, banner grid removed, AGENTS.md + DESIGN.md; release 0.16.0"
   ],
   "open_questions": [
     "Q8 [NOW LIVE - the gate condition is MEASURED]: decode speed came out at 4.12 tok/s median (4.47 on the probe) against the approved minimum of 8, so the 'if measured decode < 9 tok/s' condition is satisfied. Prefer (a) fallback to a 1.7B model, (b) accept the slower speed and lean on RAG, or (c) re-quantize lower? NOTE: 62.5% of generated tokens were wasted on truncated reasoning, so part of the felt slowness was my configuration, not the hardware. A corrected re-run should precede this choice. UPDATE 2026-08-21: the CAUSE of that waste is fixed (D-0057, budget 768 -> 2048) but the re-run has NOT been launched, so the decode figure standing against this gate is still the contaminated one.",
@@ -3414,5 +3423,14 @@
     "owner_request_2026_12_17": "replace the line running from left to top-right in the banner",
     "change": "six phase-shifted wave threads (y 352-372) under all text, faded ends, two glints + travelling light; no price curve",
     "tests": "tests/test_d0145.py section 7 (70 total)"
+  },
+  "D-0148_network_antislop_2026_12_17": {
+    "owner_request_2026_12_17": "read iran-dev-skill and anti-slop and fix/strengthen the project accordingly",
+    "network": "scripts/doctor.py (offline default, --probe max 3, --all --yes), scripts/fetch_model.py (Range resume, bounded retries, Retry-After, https only, pinned sha256)",
+    "docs": "docs/guides/network-offline-fa.md, AGENTS.md, DESIGN.md",
+    "antislop": "no em dash in README/brand/UI prose; 310 separator comment lines removed; banner dot grid and ruled lines removed",
+    "tests": "tests/test_d0148.py (48); run_all.sh 34 suites",
+    "release": "0.16.0 (minor)",
+    "defect_fixed": "release_commit now returns the commit that last wrote releases/<v>.json (0.15.1 was re-released by D-0145); rollback to 0.15.1 works"
   }
 }

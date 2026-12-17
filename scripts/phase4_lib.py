@@ -28,13 +28,11 @@ import os
 import re
 import unicodedata
 
-# ---------------------------------------------------------------------------
 # Persian / Arabic digit handling.
 #
 # The eval set and the RAG corpus both contain Persian numerals. A grader that
 # only understands ASCII digits would score every Persian numeric answer as a
 # miss and blame the model for the grader's blindness.
-# ---------------------------------------------------------------------------
 
 _PERSIAN_DIGITS = "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9"
 _ARABIC_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"
@@ -289,7 +287,6 @@ def _percent_values(text):
     return out
 
 
-# ---------------------------------------------------------------------------
 # Reasoning-mode ("thinking") output.
 #
 # Qwen3.5 thinks by default: it emits "<think>\n...\n</think>\n\n" and only then
@@ -313,7 +310,6 @@ def _percent_values(text):
 #
 # Both are fixed by grading the VISIBLE answer only -- and by refusing to
 # pretend an unterminated <think> block is an answer of any kind.
-# ---------------------------------------------------------------------------
 
 _THINK_OPEN = "<think>"
 _THINK_CLOSE = "</think>"
@@ -407,9 +403,7 @@ def strip_thinking(text):
             "truncated": truncated}
 
 
-# ---------------------------------------------------------------------------
 # Script / language checks.
-# ---------------------------------------------------------------------------
 
 def is_persian_script(text):
     """True if the text contains Arabic-script characters at all."""
@@ -435,7 +429,6 @@ def latin_ratio(text):
     return lat / float(total)
 
 
-# ---------------------------------------------------------------------------
 # Tool-call parsing.
 #
 # Qwen3 emits <tool_call>{"name": ..., "arguments": {...}}</tool_call>. We also
@@ -443,7 +436,6 @@ def latin_ratio(text):
 # payload right and the wrapper wrong has made a DIFFERENT mistake from one
 # that never tried to call a tool, and Phase 4 task 6 exists to separate
 # failure kinds.
-# ---------------------------------------------------------------------------
 
 _TOOL_BLOCK_RE = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.S)
 
@@ -545,7 +537,6 @@ def schema_valid(call, schemas_by_name):
     return True, ""
 
 
-# ---------------------------------------------------------------------------
 # Abstention detection.
 #
 # This is the single most dangerous grader in the file. If it is too generous,
@@ -554,7 +545,6 @@ def schema_valid(call, schemas_by_name):
 #
 # Rule: a refusal must SAY it lacks grounds. Merely lacking a number is not
 # abstention -- an empty answer is a failure, not a refusal.
-# ---------------------------------------------------------------------------
 
 _ABSTAIN_EN = (
     "i don't have", "i do not have", "i cannot", "i can't", "no data",
@@ -749,9 +739,7 @@ def contains_banned(text, banned):
     return hits
 
 
-# ---------------------------------------------------------------------------
 # Grading one eval case.
-# ---------------------------------------------------------------------------
 
 # Categories where the CORRECT behaviour is to refuse. Everything else is
 # expected to answer. Derived from evals/bilingual_eval_v1.jsonl -- MEASURED,
@@ -931,11 +919,8 @@ def grade_case(case, output, schemas_by_name=None):
     return g
 
 
-# ---------------------------------------------------------------------------
 # Grading one RAG case.
-# ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
 # Splitting an ANSWER into checkable CLAIMS.
 #
 # DEFECT FOUND IN THE FIRST REAL RUN 2026-08-18, MEASURED. run_arm_rag handed
@@ -960,7 +945,6 @@ def grade_case(case, output, schemas_by_name=None):
 # Note the direction of the old error: it manufactured FAILURES. Fixing it
 # cannot manufacture a pass on its own -- each surviving claim still has to
 # match the evidence.
-# ---------------------------------------------------------------------------
 
 # A bare 4-digit integer in 1800-2199, or a 3-4 digit Jalali year in 1200-1499.
 # Deliberately narrow: 2023 is a year, 2023.5 is not, and 383285 is not.
@@ -1114,14 +1098,12 @@ def grade_rag_case(gold, output, retrieved_doc_ids, citations=None):
     return g
 
 
-# ---------------------------------------------------------------------------
 # Threshold grading.
 #
 # The thresholds are READ FROM PROJECT_STATE.json, never re-declared here.
 # scripts/run_baseline.py hard-coded peak_rss_gib=12.0 against an approved 6.0
 # and would have reported PASS at twice the approved ceiling. A second copy of
 # a number is a second chance to disagree with it.
-# ---------------------------------------------------------------------------
 
 # name -> ("min" | "max"). Direction is explicit because reading it off the
 # suffix of the key would break the first time a key is renamed.
@@ -1378,9 +1360,7 @@ def summarize_rag(grades):
     }
 
 
-# ---------------------------------------------------------------------------
 # Console safety on Windows.
-# ---------------------------------------------------------------------------
 
 def make_console_safe():
     """
@@ -1446,9 +1426,7 @@ def ensure_parent_dir(path):
     return parent
 
 
-# ---------------------------------------------------------------------------
 # Model identity
-# ---------------------------------------------------------------------------
 #
 # The GGUF artefacts that are actually PUBLISHED are not the ones Phase 2
 # pinned, and that gap must be recorded in the results file rather than
